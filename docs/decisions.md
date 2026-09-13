@@ -61,3 +61,9 @@ Code scaffolds + owns the full test suite and CI. _Why:_ it's a learning project
 Disjointness is guaranteed by the composite FK; completeness (every `rate_plan` has exactly one
 child) is left to the loader/app. _Why:_ Postgres can't enforce it without a deferred trigger; a
 `DEFERRABLE` constraint trigger is the production fix. Accepted gap, documented.
+
+**D12 — Contributing conventions** · 2026-09-12
+Protected `main` (PR + green CI + 1 approval), `owner/short-desc` branches, Conventional Commit
+messages, squash merge, light PR template. _Why:_ simple, professional, and learnable for a
+3-person team; CI + branch protection enforce it so nobody has to police it. See `CONTRIBUTING.md`.
+_Rejected:_ self-merge / loose push-to-main (no review), merge-commit history (noisier).

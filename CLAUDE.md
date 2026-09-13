@@ -32,7 +32,8 @@ syntax is up to them; the logic being original is the shared rule.)
 - Schema changes go through **dbmate migrations** (`make db-new name=...`); never hand-edit
   `db/schema.sql` — it is regenerated (and written by the container as root).
 - One layer per top-level dir; keep cross-layer coupling behind the database contract.
-- Branch + PR into `main`; CI (Postgres → migrate → pytest) must pass before merge.
+- Branch + PR into `main`; CI (Postgres → migrate → pytest) must pass before merge. Full workflow
+  (branch naming, Conventional Commits, squash merge, review) in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Per-folder CLAUDE.md + self-maintenance
 
