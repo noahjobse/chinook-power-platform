@@ -1,0 +1,54 @@
+name: chinook-power
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: chinook-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chinook}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chinook}
+      POSTGRES_DB: ${POSTGRES_DB:-chinook}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chinook} -d ${POSTGRES_DB:-chinook}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # One-shot migration runner. Run via `make db-migrate` / `docker compose run --rm dbmate up`.
+  # Only started when explicitly invoked (profile keeps it out of `compose up`).
+  dbmate:
+    image: amacneil/dbmate:2
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://chinook:chinook@postgres:5432/chinook?sslmode=disable}
+    volumes:
+      - .:/app
+    working_dir: /app
+
+  # --- Future services (stubs; uncomment + add build contexts when built) ---
+  # grafana:
+  #   image: grafana/grafana:11
+  #   ports: ["3000:3000"]
+  #   volumes:
+  #     - ./grafana/provisioning:/etc/grafana/provisioning
+  #   depends_on: [postgres]
+  #
+  # api:            # FastAPI over the DB, for the frontend's accessible native components
+  #   build: ./api
+  #   ports: ["8000:8000"]
+  #   depends_on: [postgres]
+  #
+  # frontend:       # designed, accessible app embedding Grafana panels (DSGN deliverable)
+  #   build: ./frontend
+  #   ports: ["5173:5173"]
+  #   depends_on: [api, grafana]
+
+volumes:
+  pgdata:

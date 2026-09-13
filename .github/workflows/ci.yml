@@ -1,0 +1,55 @@
+name: CI
+
+# Testing is Claude Code's responsibility (see CLAUDE.md). This spins up Postgres,
+# applies the dbmate migrations, and runs the db/ test suite on every push + PR.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  db-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: chinook
+          POSTGRES_PASSWORD: chinook
+          POSTGRES_DB: chinook
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U chinook -d chinook"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+
+    env:
+      DATABASE_URL: postgres://chinook:chinook@localhost:5432/chinook?sslmode=disable
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: chinook
+      PGPASSWORD: chinook
+      PGDATABASE: chinook
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dbmate
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/dbmate \
+            https://github.com/amacneil/dbmate/releases/latest/download/dbmate-linux-amd64
+          sudo chmod +x /usr/local/bin/dbmate
+
+      - name: Apply migrations
+        run: dbmate --no-dump-schema up
+
+      - name: Install Python deps
+        run: pip install -r db/requirements.txt
+
+      - name: Run tests
+        run: pytest db/tests -v

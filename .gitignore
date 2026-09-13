@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Env / secrets
+.env
+*.local
+
+# Data artifacts (synthetic output, dumps)
+data/
+*.csv
+!db/seed/*.csv
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
