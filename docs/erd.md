@@ -48,11 +48,11 @@ erDiagram
       date   effective_to
     }
     fixed_rate_plan {
-      bigint  rate_plan_id PK-FK
+      bigint  rate_plan_id PK "FK to rate_plan"
       numeric price_per_mwh
     }
     floating_rate_plan {
-      bigint  rate_plan_id PK-FK
+      bigint  rate_plan_id PK "FK to rate_plan"
       numeric adder_per_mwh
       numeric floor_per_mwh
       numeric cap_per_mwh
@@ -67,7 +67,7 @@ erDiagram
       text   contract_status
     }
     meter_reading {
-      bigint      meter_id PK-FK
+      bigint      meter_id PK "FK to meter"
       timestamptz reading_ts PK
       numeric     consumption_mwh
     }
