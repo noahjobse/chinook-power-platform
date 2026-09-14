@@ -82,6 +82,9 @@ Grafana + API frontend (D9) still stand. The benchmark is now two engines, not t
 _On Docker (the course stack says "no Docker"):_ we keep **PostgreSQL local via Docker Compose**
 rather than a managed tier (Neon/Supabase), deliberately, because the performance study needs the
 full ~220M-row load and direct control of physical design (partitioning, indexing, materialized
-views, reproducible timings) that free managed tiers cannot provide, and Docker gives all three of
-us an identical one-command environment so benchmark numbers are comparable. BigQuery covers the
-managed/cloud side.
+views, reproducible timings) that free managed tiers cannot provide. Neon is real Postgres and
+supports those features, but its free plan caps storage at **0.5 GB per project** (verified,
+neon.com/docs/introduction/plans), while the fact table plus its indexes need roughly **15 to 20 GB**
+(~30x over); its 0.25 CU burstable compute and forced cold-starts also make timings unreliable.
+Docker gives all three of us the full data volume and an identical one-command environment so
+benchmark numbers are comparable. BigQuery covers the managed/cloud side.
