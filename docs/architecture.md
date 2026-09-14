@@ -1,8 +1,10 @@
 # Architecture
 
-End-to-end data flow for the Chinook Power Data Platform. Storage is split **by data
-temperature**: ClickHouse answers "what's happening now", BigQuery answers "what happened over
-time", Postgres holds the operational truth. Green = built today; dashed grey = planned/stub.
+End-to-end data flow for the Chinook Power Data Platform. Storage splits **by data temperature**:
+PostgreSQL holds operational master data, the **live** layer, and the interval fact; BigQuery holds
+**five years of history** for the dimensional model and the performance benchmark. (ClickHouse and
+Kafka were dropped in the stack revision, see [`decisions.md`](decisions.md) D13.) Green = built
+today; dashed grey = planned/stub.
 
 ```mermaid
 flowchart LR
@@ -14,15 +16,13 @@ flowchart LR
   GEN["Synthetic generator<br/>db/synthetic"]
 
   subgraph ING["Ingestion (ingestion/)"]
-    SPARK["Spark batch<br/>5yr backfill"]
-    KAFKA["Kafka / Aiven<br/>streaming"]
+    SPARK["PySpark batch<br/>5yr backfill"]
+    POLL["Scheduled micro-batch<br/>AESO poll"]
   end
 
-  subgraph OPS["Operational DB (db/)"]
-    PG[("Postgres 16<br/>3NF master +<br/>meter_reading fact")]
+  subgraph OPS["Operational + live (db/)"]
+    PG[("PostgreSQL<br/>3NF master + live +<br/>meter_reading fact")]
   end
-
-  CH[("ClickHouse<br/>30d, minute grain")]
 
   subgraph WH["Warehouse (transform/)"]
     DBT["dbt star schema<br/>Type-2 SCDs"]
@@ -39,14 +39,13 @@ flowchart LR
 
   AESO --> SPARK --> BQ
   ECCC --> SPARK
-  AESO --> KAFKA --> CH
-  CH -->|hourly rollup| BQ
+  AESO --> POLL --> PG
   GEN --> PG
-  PG -->|source dimensions| DBT --> BQ
+  PG -->|hourly rollup + source dims| DBT --> BQ
   DAG -.orchestrates.-> SPARK
-  DAG -.-> KAFKA
+  DAG -.-> POLL
   DAG -.-> DBT
-  CH --> GRAF
+  PG --> GRAF
   BQ --> GRAF
   PG --> API
   BQ --> API
@@ -56,18 +55,19 @@ flowchart LR
   classDef built fill:#1f7a3d,stroke:#0d3b1e,color:#ffffff;
   classDef planned fill:#8a8f98,stroke:#3a3f47,color:#ffffff,stroke-dasharray:4 3;
   class PG,GEN built;
-  class AESO,ECCC,SPARK,KAFKA,CH,DBT,BQ,DAG,GRAF,API,FE planned;
+  class AESO,ECCC,SPARK,POLL,DBT,BQ,DAG,GRAF,API,FE planned;
 ```
 
-**Read it:** real market data flows in from AESO (batch backfill via Spark, live via Kafka).
-Streaming lands in ClickHouse at minute grain; an hourly rollup is the seam into BigQuery.
-Synthetic customers + interval data load into Postgres, whose master entities also feed the
-warehouse as source dimensions (Type-2 SCDs there, not in the operational store). Dagster
-schedules the whole graph. Grafana serves live-exposure + historical-margin dashboards; the
-accessible frontend embeds those panels and reads native pieces from the FastAPI layer.
+**Read it:** a PySpark batch backfills five years of AESO market + weather data into BigQuery; a
+scheduled PySpark micro-batch polls recent AESO data into the Postgres live layer. Synthetic
+customers + interval data load into Postgres, whose live data + master entities roll up hourly into
+the BigQuery warehouse (Type-2 SCDs there, not in the operational store). Dagster schedules the
+graph. Grafana serves live-exposure + historical-margin dashboards; the accessible frontend embeds
+those panels and reads native pieces from the FastAPI layer.
 
-**Deployment:** local stack via `docker-compose`; target is an Azure VM (Canada Central), with
-BigQuery (GCP) and Kafka (Aiven) as managed services. See [`../infra/`](../infra/).
+**Deployment:** local stack via `docker-compose` (Postgres); managed targets are Neon/Supabase
+(Postgres), BigQuery (GCP), and Databricks Free Edition / Colab (PySpark). With the stack now
+all-managed, a dedicated VM and Docker in production are optional.
 
 **Built today:** operational Postgres (`db/`) + synthetic generator. Everything else is scaffolded
 (see the layer READMEs). Decisions behind this shape are in [`decisions.md`](decisions.md); the

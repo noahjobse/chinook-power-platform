@@ -1,9 +1,10 @@
 # Chinook Power Data Platform
 
-DBAD 4000 (Advanced Database) semester project, Group 5. A hybrid database platform for a
-hypothetical Alberta electricity retailer (**Chinook Power Ltd.**) that attributes gross margin
-to the hour, site and contract, and surfaces live wholesale-price exposure. Built on real AESO
-market data plus synthetic customer load.
+DBAD 4000 (Advanced Database) semester project, Group 5. A data platform for a hypothetical
+Alberta electricity retailer (**Chinook Power Ltd.**) that attributes gross margin to the hour,
+site and contract, and surfaces live wholesale-price exposure. Built on real AESO market data plus
+synthetic customer load. Storage spans **PostgreSQL** (operational + live) and a **BigQuery**
+warehouse (dbt); the two enable a row-store vs columnar-cloud performance study.
 
 See [`docs/`](docs/) for the proposal architecture, the [ERD](docs/erd.md), and the
 [normalization rationale](docs/normalization-rationale.md).
@@ -13,7 +14,7 @@ See [`docs/`](docs/) for the proposal architecture, the [ERD](docs/erd.md), and 
 | Dir | Layer | Status | Owner |
 |---|---|---|---|
 | [`db/`](db/) | Operational PostgreSQL (3NF master data + partitioned interval fact) | **Built** | Noah |
-| [`ingestion/`](ingestion/) | AESO batch (Spark) + streaming (Kafka) ingestion | Stub | Melody |
+| [`ingestion/`](ingestion/) | AESO batch + scheduled micro-batch (PySpark) ingestion | Stub | Melody |
 | [`transform/`](transform/) | dbt star schema + Type-2 SCDs (warehouse) | Stub | Altesse |
 | [`orchestration/`](orchestration/) | Dagster assets / scheduling | Stub | Melody |
 | [`grafana/`](grafana/) | Dashboards (live exposure + historical margin) | Stub | team |

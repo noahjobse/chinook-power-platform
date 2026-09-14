@@ -1,8 +1,8 @@
 # `db/` — Operational PostgreSQL
 
 The 3NF operational store: slowly-changing master data (customers, sites, meters, contracts,
-rate plans) plus a partitioned interval **fact** table (`meter_reading`) that gives the
-three-engine performance study a real PostgreSQL subject.
+rate plans), the live interval layer, plus a partitioned interval **fact** table (`meter_reading`)
+that gives the Postgres-vs-BigQuery performance study a real PostgreSQL subject.
 
 ## Layout
 
