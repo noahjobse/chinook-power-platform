@@ -8,6 +8,12 @@ branch protection so nobody has to police them.
 Humans hand-write the consequential/logic code; Claude Code scaffolds and owns the tests + CI.
 See [`CLAUDE.md`](CLAUDE.md).
 
+## Tracking work
+
+Tasks live as GitHub Issues on the [Chinook Power board](https://github.com/users/noahjobse/projects/3),
+labeled by layer and assigned to an owner. To pick up work: assign yourself an issue and move it to
+In Progress. Reference the issue in your PR so it closes on merge, put `Closes #12` in the PR body.
+
 ## Workflow
 
 1. **Branch off `main`:** `owner/short-desc` — e.g. `noah/schema`, `melody/kafka-ingest`, `altesse/dbt-dims`.
