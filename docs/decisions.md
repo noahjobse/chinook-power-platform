@@ -72,10 +72,16 @@ _Rejected:_ self-merge / loose push-to-main (no review), merge-commit history (n
 The proposal got 8/10 (conditional approval); the condition was to justify the stack over the course
 stack (Postgres on Neon/Supabase, PySpark on Databricks/Colab, Tableau/Power BI, no Docker). We
 **dropped ClickHouse** (live layer moves into Postgres) and **dropped Kafka** (streaming becomes a
-scheduled PySpark micro-batch into Postgres), which also **removes Docker** as a hard dependency; we
-**kept BigQuery**. _Why:_ ClickHouse/Kafka had no durable free tier and needed Docker for a source
+scheduled PySpark micro-batch into Postgres); we **kept BigQuery**, and we **keep PostgreSQL local
+via Docker Compose** (not a managed tier). _Why:_ ClickHouse/Kafka had no durable free tier and needed Docker for a source
 that only needs polling; BigQuery has a durable free tier (1 TB/mo, 10 GB), is a columnar-cloud
 warehouse suited to the five-year hourly fact scale, is native to dbt, and preserves the
 **Postgres-vs-BigQuery** performance study (row-store vs columnar-cloud) that is the advanced-database
 core. Supersedes the three-store hybrid framing in D2; the partitioned Postgres fact (D2) and the
 Grafana + API frontend (D9) still stand. The benchmark is now two engines, not three.
+_On Docker (the course stack says "no Docker"):_ we keep **PostgreSQL local via Docker Compose**
+rather than a managed tier (Neon/Supabase), deliberately, because the performance study needs the
+full ~220M-row load and direct control of physical design (partitioning, indexing, materialized
+views, reproducible timings) that free managed tiers cannot provide, and Docker gives all three of
+us an identical one-command environment so benchmark numbers are comparable. BigQuery covers the
+managed/cloud side.

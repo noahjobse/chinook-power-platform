@@ -65,9 +65,9 @@ the BigQuery warehouse (Type-2 SCDs there, not in the operational store). Dagste
 graph. Grafana serves live-exposure + historical-margin dashboards; the accessible frontend embeds
 those panels and reads native pieces from the FastAPI layer.
 
-**Deployment:** local stack via `docker-compose` (Postgres); managed targets are Neon/Supabase
-(Postgres), BigQuery (GCP), and Databricks Free Edition / Colab (PySpark). With the stack now
-all-managed, a dedicated VM and Docker in production are optional.
+**Deployment:** PostgreSQL runs locally via `docker-compose`, kept deliberately (not a managed
+tier) for the full-scale benchmark and a reproducible team environment (see [`decisions.md`](decisions.md)
+D13). BigQuery (GCP) and Databricks Free Edition / Colab (PySpark) are the managed cloud components.
 
 **Built today:** operational Postgres (`db/`) + synthetic generator. Everything else is scaffolded
 (see the layer READMEs). Decisions behind this shape are in [`decisions.md`](decisions.md); the
