@@ -40,5 +40,12 @@ def test_master_shapes_and_valid_plan_refs():
     assert len(m.meters) == 50
     assert 1 <= len(m.customers) <= 50
     plan_ids = {rp[0] for rp in g.RATE_PLANS}
-    # contract tuple: (contract_id, contract_number, site_id, rate_plan_id, ...)
-    assert all(c[3] in plan_ids for c in m.contracts)
+    # contract tuple: (contract_id, contract_number, rate_plan_id, start_date, end_date, status)
+    assert all(c[2] in plan_ids for c in m.contracts)
+    # every customer is exactly one subtype (total + disjoint)
+    assert all(c[3] in ("RESIDENTIAL", "COMMERCIAL") for c in m.customers)
+    assert len(m.residential) + len(m.commercial) == len(m.customers)
+    # every site is covered by exactly one contract_site link, referencing a real site
+    site_ids = {s[0] for s in m.sites}
+    assert all(cs[1] in site_ids for cs in m.contract_sites)
+    assert sorted(cs[1] for cs in m.contract_sites) == list(range(1, 51))

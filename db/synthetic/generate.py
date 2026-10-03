@@ -1,8 +1,9 @@
 """Synthetic customer + interval consumption generator for Chinook Power.
 
-Produces master data (customers, sites, meters, rate plans, contracts) and hourly
-``meter_reading`` rows with a realistic shape: per-segment daily and weekly profiles
-modulated by an Alberta-like seasonal temperature curve (winter-heating dominated).
+Produces master data (customers + subtypes, sites, meters, rate plans, contracts and the
+contract_site links) and hourly ``meter_reading`` rows with a realistic shape: per-segment
+daily and weekly profiles modulated by an Alberta-like seasonal temperature curve
+(winter-heating dominated).
 
 This is v1: the temperature curve is synthetic. Calibrating segment profiles against the
 real AESO Alberta Internal Load is a follow-up once ingestion lands (see ingestion/README.md).
@@ -37,6 +38,14 @@ RATE_PLANS = [
     (4, "FLOATING", "Float +8", {"adder_per_mwh": 8.00, "floor_per_mwh": None, "cap_per_mwh": None}),
     (5, "FLOATING", "Float +12 collared", {"adder_per_mwh": 12.00, "floor_per_mwh": 0.00, "cap_per_mwh": 200.00}),
 ]
+
+# Sample NAICS industry codes assigned to commercial customers.
+INDUSTRY_CODES = ("221118", "531120", "445110", "722511", "238210")
+# Share of customers that are commercial (the rest are residential).
+COMMERCIAL_SHARE = 0.25
+# Share of multi-site customers that sign ONE portfolio contract across all their sites
+# (the rest get one single-site contract per site). Exercises the contract<->site M:N.
+PORTFOLIO_SHARE = 0.30
 
 
 # --------------------------------------------------------------------------- #
@@ -88,10 +97,13 @@ def segment_profile(segment: str, ts_index: list[dt.datetime]) -> np.ndarray:
 # --------------------------------------------------------------------------- #
 @dataclass
 class Master:
-    customers: list[tuple] = field(default_factory=list)   # (customer_id, legal_name, billing_email)
-    sites: list[tuple] = field(default_factory=list)       # (site_id, customer_id, segment_code, street, city, province, postal, status)
-    meters: list[tuple] = field(default_factory=list)      # (meter_id, site_id, meter_serial, install_date, status)
-    contracts: list[tuple] = field(default_factory=list)   # (contract_id, contract_number, site_id, rate_plan_id, start_date, end_date, status)
+    customers: list[tuple] = field(default_factory=list)      # (customer_id, legal_name, billing_email, customer_type)
+    residential: list[tuple] = field(default_factory=list)   # (customer_id, date_of_birth, contact_phone)
+    commercial: list[tuple] = field(default_factory=list)    # (customer_id, business_number, industry_code)
+    sites: list[tuple] = field(default_factory=list)         # (site_id, customer_id, segment_code, street, city, province, postal, status)
+    meters: list[tuple] = field(default_factory=list)        # (meter_id, site_id, meter_serial, install_date, status)
+    contracts: list[tuple] = field(default_factory=list)     # (contract_id, contract_number, rate_plan_id, start_date, end_date, status)
+    contract_sites: list[tuple] = field(default_factory=list)  # (contract_id, site_id, start_date, end_date)
     site_segment: dict[int, str] = field(default_factory=dict)  # meter_id -> segment
 
 
@@ -100,9 +112,21 @@ def generate_master(n_sites: int, seed: int, start_date: dt.date) -> Master:
     n_customers = max(1, int(n_sites * 0.7))
     m = Master()
 
+    # Customers + their (disjoint, total) subtype rows.
     for cid in range(1, n_customers + 1):
-        m.customers.append((cid, f"Customer {cid:06d}", f"billing+{cid}@example.test"))
+        ctype = "COMMERCIAL" if rng.random() < COMMERCIAL_SHARE else "RESIDENTIAL"
+        m.customers.append((cid, f"Customer {cid:06d}", f"billing+{cid}@example.test", ctype))
+        if ctype == "RESIDENTIAL":
+            dob = dt.date(1950, 1, 1) + dt.timedelta(days=int(rng.integers(0, 60 * 365)))
+            phone = f"403{int(rng.integers(2000000, 10000000))}"
+            m.residential.append((cid, dob.isoformat(), phone))
+        else:
+            business_number = f"{int(rng.integers(100000000, 1000000000))}RT0001"
+            industry_code = str(rng.choice(INDUSTRY_CODES))
+            m.commercial.append((cid, business_number, industry_code))
 
+    # Sites + meters, tracking which sites each customer holds.
+    cust_sites: dict[int, list[int]] = {}
     for sid in range(1, n_sites + 1):
         seg = str(rng.choice(SEGMENTS, p=SEG_WEIGHTS))
         cust = int(rng.integers(1, n_customers + 1))
@@ -111,8 +135,30 @@ def generate_master(n_sites: int, seed: int, start_date: dt.date) -> Master:
         # one meter per site, meter_id == site_id for simplicity
         m.meters.append((sid, sid, f"MTR-{sid:08d}", start_date.isoformat(), "ACTIVE"))
         m.site_segment[sid] = seg
-        plan = int(rng.integers(1, len(RATE_PLANS) + 1))
-        m.contracts.append((sid, f"C{sid:07d}", sid, plan, start_date.isoformat(), None, "ACTIVE"))
+        cust_sites.setdefault(cust, []).append(sid)
+
+    # Contracts. A fraction of multi-site customers sign ONE portfolio contract covering all of
+    # their sites; everyone else gets one single-site contract per site. Either way each site
+    # ends up under exactly one open-ended contract, so the one-active-contract-per-site EXCLUDE
+    # is trivially satisfied, while portfolio contracts give the contract<->site link real M:N rows.
+    next_contract = 1
+    start_iso = start_date.isoformat()
+    for cust, site_ids in cust_sites.items():
+        portfolio = len(site_ids) >= 2 and rng.random() < PORTFOLIO_SHARE
+        if portfolio:
+            cid_ = next_contract
+            next_contract += 1
+            plan = int(rng.integers(1, len(RATE_PLANS) + 1))
+            m.contracts.append((cid_, f"C{cid_:07d}", plan, start_iso, None, "ACTIVE"))
+            for sid in site_ids:
+                m.contract_sites.append((cid_, sid, start_iso, None))
+        else:
+            for sid in site_ids:
+                cid_ = next_contract
+                next_contract += 1
+                plan = int(rng.integers(1, len(RATE_PLANS) + 1))
+                m.contracts.append((cid_, f"C{cid_:07d}", plan, start_iso, None, "ACTIVE"))
+                m.contract_sites.append((cid_, sid, start_iso, None))
 
     return m
 
@@ -144,7 +190,10 @@ def load(sites: int, years: int, seed: int = 42, start_date: dt.date | None = No
 
     with psycopg.connect(dsn or _dsn()) as conn:
         with conn.cursor() as cur:
-            _copy(cur, "customer (customer_id, legal_name, billing_email)", m.customers)
+            # Supertype before subtypes (FK), and customer/site before contract links (FK).
+            _copy(cur, "customer (customer_id, legal_name, billing_email, customer_type)", m.customers)
+            _copy(cur, "residential_customer (customer_id, date_of_birth, contact_phone)", m.residential)
+            _copy(cur, "commercial_customer (customer_id, business_number, industry_code)", m.commercial)
             _copy(cur, "site (site_id, customer_id, segment_code, street, city, province, postal_code, site_status)", m.sites)
             _copy(cur, "meter (meter_id, site_id, meter_serial, install_date, meter_status)", m.meters)
             for rid, ptype, name, params in RATE_PLANS:
@@ -160,7 +209,8 @@ def load(sites: int, years: int, seed: int = 42, start_date: dt.date | None = No
                         "INSERT INTO floating_rate_plan (rate_plan_id, adder_per_mwh, floor_per_mwh, cap_per_mwh) VALUES (%s,%s,%s,%s)",
                         (rid, params["adder_per_mwh"], params["floor_per_mwh"], params["cap_per_mwh"]),
                     )
-            _copy(cur, "contract (contract_id, contract_number, site_id, rate_plan_id, start_date, end_date, contract_status)", m.contracts)
+            _copy(cur, "contract (contract_id, contract_number, rate_plan_id, start_date, end_date, contract_status)", m.contracts)
+            _copy(cur, "contract_site (contract_id, site_id, start_date, end_date)", m.contract_sites)
 
             # Stream interval readings, one meter at a time (noise applied per meter).
             n_readings = 0
@@ -185,8 +235,8 @@ def load(sites: int, years: int, seed: int = 42, start_date: dt.date | None = No
         conn.commit()
 
     return {"customers": len(m.customers), "sites": len(m.sites), "meters": len(m.meters),
-            "contracts": len(m.contracts), "readings": n_readings,
-            "start": start_date.isoformat(), "end": end_date.isoformat()}
+            "contracts": len(m.contracts), "contract_sites": len(m.contract_sites),
+            "readings": n_readings, "start": start_date.isoformat(), "end": end_date.isoformat()}
 
 
 def _copy(cur, target: str, rows: list[tuple]) -> None:
