@@ -515,16 +515,12 @@ performance benchmark can run with real physical control. See [`decisions.md`](d
 
 ## 8. AI use (SAIT policies AC.3.4.3 and AD.2.15.3)
 
-_Noah: finalize this; current draft:_
+AI (Claude Code) was used throughout this phase as a collaborator. I made every design decision and reviewed every line before it was committed. The core work, the two schema migrations, we wrote together: I directed the design and wrote parts of the SQL, and Claude Code completed and refined it. Claude Code alone produced the derivative and supporting work: the synthetic-data generator, the test suite, the documentation and its formatting, and the Git, PR and CI administration.
 
-AI tools (Claude Code) were used this phase. I made every design decision myself (the entity set,
-the relationships and cardinalities, the contract-to-site many-to-many, the residential/commercial
-and fixed/floating subtype hierarchies, the key choices, and the one-active-contract-per-site rule).
-From those decisions, Claude Code generated the migration SQL, the synthetic-generator changes, the
-test suite, and draft documentation (the ERD, the decision-log entries, and the normalization
-rationale). I reviewed every line before committing.
+Report Sections 4 and 5 were written by Altesse and Melody; each adds their own AI-use line below.
 
-_Melody and Altesse: add a sentence here on any AI use in your own sections._
+- Altesse: (AI use in the normalization write-up, or "none")
+- Melody: (AI use in the data dictionary, or "none")
 
 ## 9. Team contributions
 
