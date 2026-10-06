@@ -46,7 +46,7 @@ Referential-integrity choices worth calling out:
 - `contract` stores no `customer_id`; the customer is reached via
   `contract -> contract_site -> site -> customer`, avoiding a transitive dependency.
 
-## 4. Normalization: functional dependencies + 1NF to 2NF to 3NF  (fill: Altesse)
+## 4. Normalization: functional dependencies + 1NF to 2NF to 3NF
 
 The target for the operational store is **third normal form (3NF)**. Every table in the merged
 schema reaches it, and every table also meets **Boyce-Codd normal form (BCNF)** for the dependencies
@@ -280,7 +280,7 @@ How the chosen mapping works:
   falling inside its contract's dates) and the link between `contract_status` and `end_date` are not
   functional dependencies, so normalization does not address them. They are listed in 5.13.
 
-## 5. Data dictionary  (fill: Melody)
+## 5. Data dictionary
 
 This dictionary covers the 12 tables of the Phase 1 operational schema, as generated in
 [`../db/schema.sql`](../db/schema.sql). Tables are listed parent-first, so every foreign key points
@@ -411,7 +411,7 @@ price plus an adder, optionally clamped between a floor and a cap (a "collar").
 | Attribute | Description | Type / format | Key | Validation | Sample / default |
 |---|---|---|---|---|---|
 | rate_plan_id | The rate plan this row extends | bigint | PK; FK (with plan_type) to `rate_plan` (rate_plan_id, plan_type), ON DELETE CASCADE | NOT NULL, UNIQUE | 5 |
-| plan_type | Fixed subtype tag; it lets the composite FK match only floating plans | text | part of FK | NOT NULL; CHECK: must be `FLOATING` | Default: FLOATING |
+| plan_type | Floating subtype tag; it lets the composite FK match only floating plans | text | part of FK | NOT NULL; CHECK: must be `FLOATING` | Default: FLOATING |
 | adder_per_mwh | Margin added to the pool price, in CAD per MWh | numeric(10,2) | none | NOT NULL; CHECK: >= 0 | 12.00 |
 | floor_per_mwh | Lowest price the customer pays, in CAD per MWh; NULL means no floor | numeric(10,2) | none | optional; CHECK: >= 0 | 0.00 |
 | cap_per_mwh | Highest price the customer pays, in CAD per MWh; NULL means no cap | numeric(10,2) | none | optional; CHECK: >= 0, and >= `floor_per_mwh` when both are set | 200.00 |
