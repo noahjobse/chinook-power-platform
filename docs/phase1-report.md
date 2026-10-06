@@ -520,12 +520,14 @@ AI (Claude Code) was used throughout this phase as a collaborator. I made every 
 Report Sections 4 and 5 were written by Altesse and Melody; each adds their own AI-use line below.
 
 - Altesse: (AI use in the normalization write-up, or "none")
-- Melody: (AI use in the data dictionary, or "none")
+- Melody: I wrote the data dictionary (Section 5) myself. Claude Code helped with formatting and
+  wording, and checked the entries against `db/schema.sql`. Claude Code also drafted my row in
+  Section 9 from my Section 5 work, and I reviewed it.
 
 ## 9. Team contributions
 
 | Member | Role | Responsibilities | Specific contributions this phase |
 |---|---|---|---|
 | Noah Jobse | Modelling + schema lead | Operational model, migrations, repo + CI | Designed the operational EER model including the contract-to-site M:N (`contract_site`) and the customer + rate-plan subtype hierarchies; wrote and ran the dbmate migrations; set up the repo, CI, and test suite; authored the ERD, decision log, and normalization rationale. |
-| Melody Shih | _[role]_ | Data dictionary | _[Melody: your specific contributions]_ |
+| Melody Shih | Data dictionary lead | Data dictionary | Defined every attribute of the 12 operational tables (description, type and format, key, database-enforced validation, and a sample or default value), listed parent-first so each foreign key points to a table already defined; documented the table-level rules, including the subtype composite foreign keys, the `contract_site` no-overlap `EXCLUDE` constraint (business rule 1), the `meter_reading` one-reading-per-hour key (business rule 2), and on-delete behaviour; chose sample values that link across tables (customer 1042 to site 1500 to meter 1500 to contract 1203) and match the synthetic generator's formats; listed the rules the database does not enforce (formats, subtype completeness per D11, hour alignment, cross-table date consistency, status versus dates). |
 | Altesse Imena | Normalization lead | Normalization write-up | Stated the functional dependencies and candidate keys for all 12 tables, including the `(site_id, start_date)` key implied by business rule 1; wrote the UNF to 1NF to 2NF to 3NF walk on a flattened contract sheet and checked it is lossless and dependency-preserving; documented how the contract/site M:N and the two subtype hierarchies map to tables; recorded the accepted exceptions (subtype tag columns, postal code, contract-to-customer rule). |
