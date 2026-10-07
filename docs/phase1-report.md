@@ -519,7 +519,7 @@ AI (Claude Code) was used throughout this phase as a collaborator. I made every 
 
 Report Sections 4 and 5 were written by Altesse and Melody; each adds their own AI-use line below.
 
-- Altesse: (AI use in the normalization write-up, or "none")
+- Altesse: did not provide an AI-use note for Section 4 by submission.
 - Melody: I wrote the data dictionary (Section 5) myself. Claude Code helped with formatting and
   wording, and checked the entries against `db/schema.sql`. Claude Code also drafted my row in
   Section 9 from my Section 5 work, and I reviewed it.
