@@ -2,9 +2,10 @@ import psycopg
 import pytest
 
 TABLES = [
-    "segment", "customer", "site", "meter",
+    "segment", "customer", "residential_customer", "commercial_customer",
+    "site", "meter",
     "rate_plan", "fixed_rate_plan", "floating_rate_plan",
-    "contract", "meter_reading",
+    "contract", "contract_site", "meter_reading",
 ]
 
 

@@ -88,3 +88,24 @@ neon.com/docs/introduction/plans), while the fact table plus its indexes need ro
 (~30x over); its 0.25 CU burstable compute and forced cold-starts also make timings unreliable.
 Docker gives all three of us the full data volume and an identical one-command environment so
 benchmark numbers are comparable. BigQuery covers the managed/cloud side.
+
+**D14 — Contract↔site is many-to-many (`contract_site`)** · 2026-10-02
+The 1:M `contract.site_id` link is replaced by a `contract_site` associative table. Composite PK
+`(contract_id, site_id, start_date)` (a site may re-join the same contract in a later period); an
+`EXCLUDE USING gist (site_id WITH =, daterange(start_date, COALESCE(end_date,'infinity'),'[)') WITH &&)`
+enforces one active contract per site. _Why:_ portfolio/multi-site customers sign a single master
+contract, and the M:N + its associative mapping + the exclusion business rule exercise the modelling
+the Phase 1 rubric rewards. _Rejected:_ keeping 1:M (can't represent portfolio contracts, no M:N to
+demonstrate); a `status` column on `contract_site` to exempt cancelled contracts (an `EXCLUDE`
+predicate can't see `contract.status` without denormalizing, so cancelling instead closes the period).
+
+**D15 — Customer specialized into residential/commercial (CTI)** · 2026-10-02
+`customer` gains a `customer_type` discriminator + `residential_customer` / `commercial_customer`
+child tables, the same class-table-inheritance pattern as `rate_plan` (D3), disjointness via the
+composite `(customer_id, customer_type)` FK. Commercial carries `business_number` + `industry_code`;
+residential carries `date_of_birth` + `contact_phone`. _Why:_ the two kinds carry genuinely different
+attributes, and a second specialization hierarchy strengthens the EER. `customer_type` keeps its
+`'RESIDENTIAL'` default so existing/bare inserts stay valid (completeness is the accepted D11 gap).
+_Rejected:_ a single table with nullable business columns (the nullable sprawl D3 avoids); putting
+the split only on `site` as a rate class (that is the existing `segment`, a different axis, not a
+customer-level specialization).

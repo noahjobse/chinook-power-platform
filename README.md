@@ -9,6 +9,16 @@ warehouse (dbt); the two enable a row-store vs columnar-cloud performance study.
 See [`docs/`](docs/) for the proposal architecture, the [ERD](docs/erd.md), and the
 [normalization rationale](docs/normalization-rationale.md).
 
+## Phase 1 — Database Modelling
+
+The Phase 1 deliverable (conceptual + logical model, 3NF) lives across:
+- **EER diagram:** [`docs/erd.md`](docs/erd.md) (Mermaid, crow's-foot)
+- **Relational schema:** `db/migrations/` → generated [`db/schema.sql`](db/schema.sql) (PostgreSQL 18, dbmate)
+- **Normalization rationale + decision log:** [`docs/normalization-rationale.md`](docs/normalization-rationale.md), [`docs/decisions.md`](docs/decisions.md)
+- **Data dictionary:** `docs/data-dictionary.md` _(in progress)_
+
+Modelling tools: dbmate (migrations), Mermaid (ERD). Team contributions are recorded in the Phase 1 report.
+
 ## Layers
 
 | Dir | Layer | Status | Owner |
