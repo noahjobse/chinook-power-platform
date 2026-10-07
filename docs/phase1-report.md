@@ -517,9 +517,8 @@ performance benchmark can run with real physical control. See [`decisions.md`](d
 
 AI (Claude Code) was used throughout this phase as a collaborator. I made every design decision and reviewed every line before it was committed. The core work, the two schema migrations, we wrote together: I directed the design and wrote parts of the SQL, and Claude Code completed and refined it. Claude Code alone produced the derivative and supporting work: the synthetic-data generator, the test suite, the documentation and its formatting, and the Git, PR and CI administration.
 
-Report Sections 4 and 5 were written by Altesse and Melody; each adds their own AI-use line below.
+Report Sections 4 and 5 were written by Altesse and Melody. Melody's note on her own AI use:
 
-- Altesse: (AI use in the normalization write-up, or "none")
 - Melody: I wrote the data dictionary (Section 5) myself. Claude Code helped with formatting and
   wording, and checked the entries against `db/schema.sql`. Claude Code also drafted my row in
   Section 9 from my Section 5 work, and I reviewed it.
