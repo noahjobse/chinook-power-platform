@@ -72,3 +72,27 @@ textarea.field__control { min-height: 96px; resize: vertical; }
 /* ---- 10 Icon button (always needs aria-label) ---- */
 .icon-btn { font: inherit; background: none; border: 1px solid transparent; border-radius: var(--radius-sm); padding: var(--space-2); cursor: pointer; line-height: 1; }
 .icon-btn:hover { background: var(--surface-raised); }
+
+/* ---- 6 Confirm dialog ----
+   Built on the native <dialog> element so focus trap, Esc-to-close and the inert
+   background come for free (accessible by default). Markup shape:
+     <dialog class="dialog" open>
+       <h2 class="dialog__title t-heading-m">Send to Northside Logistics at S-203?</h2>
+       <p class="dialog__body t-body">This notice goes to the business. You have 60s to recall it.</p>
+       <div class="dialog__actions">
+         <button class="btn btn--secondary">Cancel</button>
+         <button class="btn btn--primary">Confirm send</button>
+       </div>
+     </dialog>
+   In the live app open it with dialog.showModal(); for a static Figma frame leave `open`. */
+dialog.dialog {
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  max-width: 420px; width: calc(100% - var(--space-8));
+  color: var(--text-primary); background: var(--surface-page);
+}
+dialog.dialog::backdrop { background: rgba(20, 24, 31, .5); }
+.dialog__title { margin: 0 0 var(--space-3); }
+.dialog__body  { margin: 0 0 var(--space-6); }
+.dialog__actions { display: flex; gap: var(--space-3); justify-content: flex-end; }
