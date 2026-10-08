@@ -1,0 +1,32 @@
+/* Reset + text styles. Text-style names match the Figma text styles in the build sheet. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary);
+  background: var(--surface-page);
+  line-height: 1.5;
+}
+
+/* ---- text styles ---- */
+.t-heading-l { font-size: 24px; line-height: 32px; font-weight: 700; margin: 0; }
+.t-heading-m { font-size: 18px; line-height: 26px; font-weight: 600; margin: 0; }
+.t-body      { font-size: 16px; line-height: 24px; font-weight: 400; margin: 0; }
+.t-label     { font-size: 14px; line-height: 20px; font-weight: 500; margin: 0; }
+.t-error     { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--feedback-error); margin: 0; }
+.t-secondary { color: var(--text-secondary); }
+
+/* Visually hidden but available to screen readers (for extra context, never to hide labels). */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* One place for the focus style so every control matches the Figma focus variant. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

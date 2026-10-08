@@ -1,0 +1,44 @@
+/* Design tokens — two layers. Primitives hold raw values; semantic tokens say what a
+   value is for and point to a primitive. Names match the Figma variables (see GL1-BUILD-SHEET.md)
+   so the code -> Figma port lines up. Screens use the semantic tokens only, never raw hex. */
+
+:root {
+  /* ---- primitive: colour ---- */
+  --color-white:     #FFFFFF;
+  --color-ink-900:   #14181F;
+  --color-gray-600:  #4B5563;
+  --color-slate-100: #F1F3F5;
+  --color-slate-500: #64748B;
+  --color-blue-700:  #1D4ED8;
+  --color-blue-800:  #1E40AF;
+  --color-red-700:   #B91C1C;
+  --color-green-700: #15803D;
+  --color-amber-700: #B45309;
+
+  /* ---- primitive: spacing ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ---- primitive: radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-full: 999px;
+
+  /* ---- semantic (point to a primitive) ---- */
+  --text-primary:        var(--color-ink-900);
+  --text-secondary:      var(--color-gray-600);
+  --text-on-action:      var(--color-white);
+  --surface-page:        var(--color-white);
+  --surface-raised:      var(--color-slate-100);
+  --border-control:      var(--color-slate-500);
+  --action-primary:      var(--color-blue-700);
+  --action-primary-hover:var(--color-blue-800);
+  --feedback-error:      var(--color-red-700);
+  --feedback-success:    var(--color-green-700);
+  --feedback-recall:     var(--color-amber-700);
+  --focus-ring:          var(--color-blue-700);
+}
