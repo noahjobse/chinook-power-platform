@@ -189,7 +189,7 @@ Focus ring on white             blue-700 on white     ~6.3:1  (need 3.0, control
 show nothing is cut off or overlapping.
 
 **Text alternatives** — alt text for meaningful images: Chinook Power logo = "Chinook Power logo";
-exposure sparkline = "Site exposure rising over the last 6 hours". Decorative icons = empty alt.
+exposure sparkline = "Site exposure rising over the last 6 hours". Decorative icons = hidden image.
 
 **One fix (before / after)** — a real before/after you checked:
 - Before: the validation error on `06` is shown only by a red border on the field (colour alone).
