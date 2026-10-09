@@ -96,3 +96,15 @@ dialog.dialog::backdrop { background: rgba(20, 24, 31, .5); }
 .dialog__title { margin: 0 0 var(--space-3); }
 .dialog__body  { margin: 0 0 var(--space-6); }
 .dialog__actions { display: flex; gap: var(--space-3); justify-content: flex-end; }
+
+/* ---- layout helpers used by the screens ---- */
+.stack   { display: grid; gap: var(--space-4); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.eyebrow { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-secondary); margin: 0; }
+
+/* ---- exposure meter (graphic; give it role="img" + aria-label in the markup) ---- */
+.meter { height: 12px; border: 1px solid var(--border-control); border-radius: var(--radius-full); background: var(--surface-raised); overflow: hidden; }
+.meter > span { display: block; height: 100%; width: 82%; background: var(--feedback-error); }
+
+/* ---- inline confirm card (static stand-in for the confirm dialog) ---- */
+.dialog-card { background: var(--surface-page); border: 1px solid var(--border-control); border-radius: var(--radius-md); padding: var(--space-6); }

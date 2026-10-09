@@ -152,12 +152,11 @@ the screen reader output.
 ## Requests to teammates (found while checking)
 
 **Nathan (01, 03, 04, 07):**
-- These screens load `styles/…` and `scripts/app.js`, but the files are at `../styles/` and
-  there is no `scripts/` folder, so the screens show up unstyled. The classes `.stack`,
-  `.eyebrow`, `.actions`, `.meter` and `.dialog-card` aren't defined in `components.css`, so
-  the meter is currently invisible.
-- The bottom navigation links to `01-alert.html` and `03-compose-filled.html`, which don't
-  exist (the real files are `01-alert-escalate.html` and `03-compose-typing.html`).
+- Fixed by Melody: stylesheet paths (now `../styles/`), the missing classes (`.stack`,
+  `.eyebrow`, `.actions`, `.meter`, `.dialog-card`, now in `components.css`) and the
+  footer navigation links. Check the new classes look how you meant them to.
+- Still open: each screen loads `scripts/app.js`, which doesn't exist in the repo. Commit
+  it if you have it (the path would be `../scripts/app.js`), or remove the script tag.
 - `02`: make Review and send enabled (see section 1).
 - `04`: use the design system's native `<dialog>` (component 6) rather than
   `role="dialog" aria-modal="false"` on a div. The native one keeps focus inside the dialog and
