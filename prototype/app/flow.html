@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow and states — Merit Order</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<style>
+  .flow-row { display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin-top:12px; }
+  .flow-node { border:1px solid var(--border-control); border-radius:var(--radius-md); background:var(--surface-page);
+    padding:12px 14px; min-width:140px; display:flex; flex-direction:column; gap:4px; }
+  .flow-node--error { border-color:var(--feedback-error); }
+  .flow-node--success { border-color:var(--feedback-success); }
+  .flow-node__id { font-size:12px; font-weight:700; color:var(--text-secondary); }
+  .flow-node__name { font-weight:600; }
+  .flow-node__note { font-size:13px; color:var(--text-secondary); }
+  .state-tag { align-self:flex-start; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    padding:2px 8px; border-radius:var(--radius-full); background:var(--surface-raised); border:1px solid var(--border-control); }
+  .flow-arrow { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:120px; }
+  .flow-arrow__label { font-size:12px; color:var(--text-primary); text-align:center; }
+  .flow-arrow__line { font-size:18px; color:var(--text-secondary); line-height:1; }
+  .flow-legend { display:flex; flex-wrap:wrap; gap:16px; margin-top:12px; }
+  .flow-legend div { font-size:13px; }
+</style>
+</head>
+<body>
+<main class="frame">
+<header class="stack" style="gap:8px;">
+  <p class="eyebrow">Merit Order · Flow and states</p>
+  <h1 class="t-heading-l">Flow and states — send a curtailment notice</h1>
+  <p class="t-body t-secondary">Starts when the operator escalates an alert; ends when the notice is sent (and confirmed in the action record) or recalled. Every arrow shows its trigger.</p>
+</header>
+
+<section style="margin-top:24px;">
+  <h2 class="t-heading-m">Main path</h2>
+  <div class="flow-row">
+    <div class="flow-node"><span class="flow-node__id">01</span><span class="flow-node__name">Alert</span><span class="flow-node__note">Exposure alert fires</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Escalate</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node"><span class="flow-node__id">02</span><span class="flow-node__name">Compose</span><span class="state-tag">empty</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Type reason + window</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node"><span class="flow-node__id">03</span><span class="flow-node__name">Compose</span><span class="state-tag">typing</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Review and send</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node"><span class="flow-node__id">04</span><span class="flow-node__name">Confirm</span><span class="flow-node__note">names the business</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Confirm send</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node"><span class="flow-node__id">05</span><span class="flow-node__name">Sending</span><span class="state-tag">loading</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Accepted</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node flow-node--success"><span class="flow-node__id">07</span><span class="flow-node__name">Sent</span><span class="state-tag">success</span></div>
+  </div>
+</section>
+
+<section style="margin-top:24px;">
+  <h2 class="t-heading-m">Exception and recovery</h2>
+  <div class="flow-row">
+    <div class="flow-node"><span class="flow-node__id">05</span><span class="flow-node__name">Sending</span><span class="state-tag">loading</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Validation fails: contact email missing</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node flow-node--error"><span class="flow-node__id">06</span><span class="flow-node__name">Validation error</span><span class="state-tag">error</span><span class="flow-node__note">typed values kept</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Fix and retry</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node flow-node--success"><span class="flow-node__id">07</span><span class="flow-node__name">Sent</span><span class="state-tag">success</span></div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-node flow-node--success"><span class="flow-node__id">07</span><span class="flow-node__name">Sent</span><span class="flow-node__note">60-second recall window</span></div>
+    <div class="flow-arrow"><span class="flow-arrow__label">Recall within 60s</span><span class="flow-arrow__line" aria-hidden="true">▶</span></div>
+    <div class="flow-node"><span class="flow-node__id">08</span><span class="flow-node__name">Recalled</span><span class="flow-node__note">nothing sent; both actions logged</span></div>
+  </div>
+</section>
+
+<section style="margin-top:24px;">
+  <h2 class="t-heading-m">Required states</h2>
+  <div class="flow-legend">
+    <div><strong>Empty</strong> — 02 compose, nothing typed</div>
+    <div><strong>Typing</strong> — 03 compose, fields filled</div>
+    <div><strong>Loading</strong> — 05 sending</div>
+    <div><strong>Error</strong> — 06 validation error (values kept)</div>
+    <div><strong>Success</strong> — 07 sent</div>
+  </div>
+</section>
+
+<footer style="margin-top:32px;padding-top:16px;border-top:1px solid #CBD5E1;">
+  <p class="t-label t-secondary">Merit Order · GL1 flow and states</p>
+  <nav aria-label="Prototype navigation" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="index.html">Launcher</a><a href="design-system.html">Design system</a><a href="states/01-alert-escalate.html">Prototype (01)</a>
+  </nav>
+</footer>
+</main>
+</body>
+</html>
