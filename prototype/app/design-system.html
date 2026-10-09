@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — Merit Order</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<style>
+  /* page-local helpers for the showcase only (not part of the design system) */
+  .ds-section { margin-top: 32px; }
+  .ds-grid { display:flex; flex-wrap:wrap; gap:16px; }
+  .ds-cell { display:flex; flex-direction:column; gap:8px; }
+  .ds-tag { font-size:12px; color:var(--text-secondary); }
+  .ds-swatch { width:140px; }
+  .ds-chip { height:56px; border-radius:8px; border:1px solid var(--border-control); }
+  .ds-note { font-size:13px; color:var(--text-secondary); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+</style>
+</head>
+<body>
+<main class="frame">
+<header class="stack" style="gap:8px;">
+  <p class="eyebrow">Merit Order · Design system</p>
+  <h1 class="t-heading-l">Design system</h1>
+  <p class="t-body t-secondary">Two-layer tokens and the component library used across every screen. Source: <code>styles/tokens.css</code>, <code>styles/components.css</code>.</p>
+</header>
+
+<!-- ============ COLOUR ============ -->
+<section class="ds-section">
+  <h2 class="t-heading-m">Colour — primitives</h2>
+  <p class="ds-note">Raw values. Screens never use these directly.</p>
+  <div class="ds-grid" style="margin-top:12px;">
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#FFFFFF"></div><span class="t-label">white</span><code>#FFFFFF</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#14181F"></div><span class="t-label">ink-900</span><code>#14181F</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#4B5563"></div><span class="t-label">gray-600</span><code>#4B5563</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#F1F3F5"></div><span class="t-label">slate-100</span><code>#F1F3F5</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#64748B"></div><span class="t-label">slate-500</span><code>#64748B</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#1D4ED8"></div><span class="t-label">blue-700</span><code>#1D4ED8</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#1E40AF"></div><span class="t-label">blue-800</span><code>#1E40AF</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#B91C1C"></div><span class="t-label">red-700</span><code>#B91C1C</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#15803D"></div><span class="t-label">green-700</span><code>#15803D</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:#B45309"></div><span class="t-label">amber-700</span><code>#B45309</code></div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <h2 class="t-heading-m">Colour — semantic</h2>
+  <p class="ds-note">What a value is <em>for</em>. Each points to a primitive. Screens use these.</p>
+  <div class="ds-grid" style="margin-top:12px;">
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--text-primary)"></div><span class="t-label">text/primary</span><code>→ ink-900</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--text-secondary)"></div><span class="t-label">text/secondary</span><code>→ gray-600</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--surface-raised)"></div><span class="t-label">surface/raised</span><code>→ slate-100</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--border-control)"></div><span class="t-label">border/control</span><code>→ slate-500</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--action-primary)"></div><span class="t-label">action/primary</span><code>→ blue-700</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--action-primary-hover)"></div><span class="t-label">action/primary-hover</span><code>→ blue-800</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--feedback-error)"></div><span class="t-label">feedback/error</span><code>→ red-700</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--feedback-success)"></div><span class="t-label">feedback/success</span><code>→ green-700</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--feedback-recall)"></div><span class="t-label">feedback/recall</span><code>→ amber-700</code></div>
+    <div class="ds-cell ds-swatch"><div class="ds-chip" style="background:var(--focus-ring)"></div><span class="t-label">focus/ring</span><code>→ blue-700</code></div>
+  </div>
+</section>
+
+<!-- ============ SPACING + RADIUS ============ -->
+<section class="ds-section">
+  <h2 class="t-heading-m">Spacing scale</h2>
+  <div class="stack" style="gap:8px; margin-top:12px;">
+    <div style="display:flex;align-items:center;gap:12px;"><div style="height:16px;width:4px;background:var(--action-primary)"></div><span class="t-label">space-1 · 4px</span></div>
+    <div style="display:flex;align-items:center;gap:12px;"><div style="height:16px;width:8px;background:var(--action-primary)"></div><span class="t-label">space-2 · 8px</span></div>
+    <div style="display:flex;align-items:center;gap:12px;"><div style="height:16px;width:12px;background:var(--action-primary)"></div><span class="t-label">space-3 · 12px</span></div>
+    <div style="display:flex;align-items:center;gap:12px;"><div style="height:16px;width:16px;background:var(--action-primary)"></div><span class="t-label">space-4 · 16px</span></div>
+    <div style="display:flex;align-items:center;gap:12px;"><div style="height:16px;width:24px;background:var(--action-primary)"></div><span class="t-label">space-6 · 24px</span></div>
+    <div style="display:flex;align-items:center;gap:12px;"><div style="height:16px;width:32px;background:var(--action-primary)"></div><span class="t-label">space-8 · 32px</span></div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <h2 class="t-heading-m">Corner radius</h2>
+  <div class="ds-grid" style="margin-top:12px;">
+    <div class="ds-cell"><div style="width:96px;height:56px;background:var(--surface-raised);border:1px solid var(--border-control);border-radius:6px;"></div><span class="t-label">radius-sm · 6px</span></div>
+    <div class="ds-cell"><div style="width:96px;height:56px;background:var(--surface-raised);border:1px solid var(--border-control);border-radius:10px;"></div><span class="t-label">radius-md · 10px</span></div>
+    <div class="ds-cell"><div style="width:96px;height:56px;background:var(--surface-raised);border:1px solid var(--border-control);border-radius:999px;"></div><span class="t-label">radius-full · 999px</span></div>
+  </div>
+</section>
+
+<!-- ============ TEXT STYLES ============ -->
+<section class="ds-section">
+  <h2 class="t-heading-m">Text styles</h2>
+  <div class="stack" style="gap:12px; margin-top:12px;">
+    <div><p class="t-heading-l">Heading / L</p><span class="ds-tag">24 / 32 · bold</span></div>
+    <div><p class="t-heading-m">Heading / M</p><span class="ds-tag">18 / 26 · semibold</span></div>
+    <div><p class="t-body">Body — the quick desk operator reviews the alert.</p><span class="ds-tag">16 / 24 · regular</span></div>
+    <div><p class="t-label">Label</p><span class="ds-tag">14 / 20 · medium</span></div>
+    <div><p class="t-error">Error: contact email missing for this site.</p><span class="ds-tag">14 / 20 · medium · feedback/error</span></div>
+  </div>
+</section>
+
+<!-- ============ COMPONENTS ============ -->
+<section class="ds-section">
+  <h2 class="t-heading-m">Button — variants</h2>
+  <div class="ds-grid" style="margin-top:12px; align-items:flex-start;">
+    <div class="ds-cell"><button class="btn btn--primary" type="button">Primary</button><span class="ds-tag">default</span></div>
+    <div class="ds-cell"><button class="btn btn--primary" type="button" style="background:var(--action-primary-hover)">Primary</button><span class="ds-tag">hover</span></div>
+    <div class="ds-cell"><button class="btn btn--primary" type="button" style="outline:2px solid var(--focus-ring);outline-offset:2px">Primary</button><span class="ds-tag">focus</span></div>
+    <div class="ds-cell"><button class="btn btn--primary" type="button" disabled>Primary</button><span class="ds-tag">disabled</span></div>
+    <div class="ds-cell"><button class="btn btn--primary is-loading" type="button"><span class="spinner" aria-hidden="true"></span><span class="btn__label">Sending</span></button><span class="ds-tag">loading</span></div>
+    <div class="ds-cell"><button class="btn btn--secondary" type="button">Secondary</button><span class="ds-tag">default</span></div>
+    <div class="ds-cell"><button class="btn btn--secondary" type="button" style="outline:2px solid var(--focus-ring);outline-offset:2px">Secondary</button><span class="ds-tag">focus</span></div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <h2 class="t-heading-m">Text field — variants</h2>
+  <div class="ds-grid" style="margin-top:12px; align-items:flex-start;">
+    <div class="ds-cell" style="width:260px;"><div class="field"><label class="field__label" for="d1">Default</label><input class="field__control" id="d1" value="S-203 — Northside"></div></div>
+    <div class="ds-cell" style="width:260px;"><div class="field"><label class="field__label" for="d2">Focus</label><input class="field__control" id="d2" value="typing…" style="outline:2px solid var(--focus-ring);outline-offset:2px"></div></div>
+    <div class="ds-cell" style="width:260px;"><div class="field"><label class="field__label" for="d3">Disabled</label><input class="field__control" id="d3" value="locked" disabled></div></div>
+    <div class="ds-cell" style="width:260px;"><div class="field is-error"><label class="field__label" for="d4">Error</label><input class="field__control" id="d4" value="" aria-invalid="true" aria-describedby="d4e"><p class="field__error" id="d4e"><span aria-hidden="true">!</span> Error: contact email missing.</p></div></div>
+    <div class="ds-cell" style="width:260px;"><div class="field"><label class="field__label" for="d5">Textarea</label><textarea class="field__control" id="d5">Reduce load to the contracted level.</textarea></div></div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <h2 class="t-heading-m">Status banners</h2>
+  <div class="stack" style="gap:12px; margin-top:12px; max-width:560px;">
+    <div class="banner banner--info"><span class="banner__icon" aria-hidden="true">i</span><p class="t-body">Info — recipient is locked to the site on this alert.</p></div>
+    <div class="banner banner--success"><span class="banner__icon" aria-hidden="true">✓</span><p class="t-body"><strong>Sent:</strong> notice sent to Northside Logistics Ltd.</p></div>
+    <div class="banner banner--error"><span class="banner__icon" aria-hidden="true">!</span><p class="t-body"><strong>Error:</strong> contact email missing for this site.</p></div>
+    <div class="banner banner--recall"><span class="banner__icon" aria-hidden="true">&#8634;</span><p class="t-body"><strong>Recall window open</strong> — 60 seconds to recall.</p></div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <h2 class="t-heading-m">Other components</h2>
+  <div class="ds-grid" style="margin-top:12px; align-items:flex-start;">
+    <div class="ds-cell"><span class="required">Required</span><span class="ds-tag">required marker (word + asterisk, not colour)</span></div>
+    <div class="ds-cell"><span class="recall-chip"><span aria-hidden="true">&#9201;</span> 60 seconds remaining</span><span class="ds-tag">recall chip</span></div>
+    <div class="ds-cell"><button class="icon-btn" type="button" aria-label="Close dialog">✕</button><span class="ds-tag">icon button (needs aria-label)</span></div>
+  </div>
+  <div style="margin-top:16px;">
+    <div class="alert-card" style="max-width:320px;"><h3 class="t-heading-m">Alert A-4821</h3><p class="t-body"><strong>Northside Logistics Ltd</strong></p><p class="t-body t-secondary">Site S-203 · Calgary</p><p class="t-body">Exposure: <strong>$4,180</strong></p></div>
+    <span class="ds-tag">alert card</span>
+  </div>
+  <div style="margin-top:16px;">
+    <div class="dialog-card" style="max-width:420px;border:1px solid var(--border-control);border-radius:var(--radius-md);padding:24px;background:var(--surface-page);">
+      <h3 class="dialog__title t-heading-m">Send to Northside Logistics Ltd at S-203?</h3>
+      <p class="dialog__body t-body">This notice goes to the business. You have 60 seconds to recall it.</p>
+      <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Confirm send</button></div>
+    </div>
+    <span class="ds-tag">confirm dialog</span>
+  </div>
+</section>
+
+<footer style="margin-top:32px;padding-top:16px;border-top:1px solid #CBD5E1;">
+  <p class="t-label t-secondary">Merit Order · GL1 design system</p>
+  <nav aria-label="Prototype navigation" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="index.html">Launcher</a><a href="states/01-alert-escalate.html">Prototype (01)</a>
+  </nav>
+</footer>
+</main>
+</body>
+</html>
