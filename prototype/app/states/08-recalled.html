@@ -3,22 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>M-08 / D-08 Recalled — Merit Order</title>
+  <title>M-08 / D-08 Recalled (recovery) — Merit Order</title>
   <link rel="stylesheet" href="../styles/tokens.css">
   <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="../styles/components.css">
 </head>
+<!--
+  OWNER: Altesse
+  State 08: 'Notice recalled. Nothing was sent.' Send + recall both logged.
+  Build from GL1-BUILD-SHEET.md (Page 4 table) and copy the accessible pattern in
+  02-compose-empty.html (labels, aria-describedby, real <button>s, words not colour alone).
+  Keep the same .frame / .layout shell so it adapts at 390px and 1440px.
+-->
 <body>
-<main class="frame">
-  <h1 class="t-heading-l">Send curtailment notice</h1>
-  <p class="t-body t-secondary">Recovered — recalled</p>
-  <div style="max-width: 560px; margin-top: var(--space-6);">
-    <div class="banner banner--recall" role="status" style="margin-bottom: var(--space-4);">
-      <span class="banner__icon" aria-hidden="true">&#8634;</span>
-      <span>Notice recalled. Nothing was sent to the business.</span>
-    </div>
-    <p class="t-body t-secondary">Both the send and the recall are logged in the action record.</p>
-  </div>
-</main>
+  <main class="frame">
+    <h1 class="t-heading-l">Send curtailment notice</h1>
+    <p class="t-body t-secondary">Frame 08 — Recalled (recovery)</p>
+
+    <!-- TODO (Altesse): build this state. Delete this comment when done. -->
+
+  </main>
 </body>
 </html>
