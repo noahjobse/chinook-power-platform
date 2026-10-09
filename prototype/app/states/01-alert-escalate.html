@@ -1,27 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>M-01 / D-01 Alert, escalate (entry) — Merit Order</title>
-  <link rel="stylesheet" href="../styles/tokens.css">
-  <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/components.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-01 / D-01 / Alert, escalate — Merit Order</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<script src="scripts/app.js" defer></script>
 </head>
-<!--
-  OWNER: Nathan
-  State 01: The alert with an 'Escalate to curtailment notice' primary button.
-  Build from GL1-BUILD-SHEET.md (Page 4 table) and copy the accessible pattern in
-  02-compose-empty.html (labels, aria-describedby, real <button>s, words not colour alone).
-  Keep the same .frame / .layout shell so it adapts at 390px and 1440px.
--->
 <body>
-  <main class="frame">
-    <h1 class="t-heading-l">Send curtailment notice</h1>
-    <p class="t-body t-secondary">Frame 01 — Alert, escalate (entry)</p>
+<main class="frame">
+<header class="stack" style="gap:8px;">
+  <p class="eyebrow">Merit Order · Desk Operator</p>
+  <h1 class="t-heading-l">Send curtailment notice</h1>
+  <p class="t-body t-secondary">Step 1 of 4 — alert and escalate</p>
+</header>
 
-    <!-- TODO (Nathan): build this state. Delete this comment when done. -->
+<div class="layout">
+  <aside class="alert-card" aria-label="Alert being escalated">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <h2 class="t-heading-m">Alert A-4821</h2><span class="required">High exposure</span>
+    </div>
+    <p class="t-body"><strong>Northside Logistics Ltd</strong></p>
+    <p class="t-body t-secondary">Site S-203 · 2500 11 St SE, Calgary</p>
+    <hr>
+    <p class="t-label t-secondary">Current exposure</p><p style="font-size:30px;line-height:36px;font-weight:750;margin:0;">$4,180</p>
+    <p class="t-body">Estimated exposure this hour</p>
+    <div class="meter" aria-label="Exposure level elevated"><span></span></div>
+    <div class="banner banner--error"><span class="banner__icon" aria-hidden="true">!</span><p class="t-body"><strong>Why this alert fired:</strong> Site demand is above its agreed limit and exposure is rising.</p></div>
+  </aside>
+  <section class="panel stack">
+    <h2 class="t-heading-m">Recommended next step</h2>
+    <p class="t-body">Escalate this alert into a curtailment notice for the site shown. The recipient is locked to this alert to help prevent sending to the wrong business.</p>
+    <div class="banner banner--info"><span class="banner__icon" aria-hidden="true">i</span><p class="t-body">Review the site and exposure before continuing. You will review the notice before it is sent.</p></div>
+    <div class="actions"><a class="btn btn--primary" href="02-compose-empty.html">Escalate to curtailment notice</a></div>
+  </section>
+</div>
 
-  </main>
+<footer style="margin-top:32px;padding-top:16px;border-top:1px solid #CBD5E1;">
+  <p class="t-label t-secondary">Demo data only · Alert A-4821 · Site S-203</p>
+  <nav aria-label="Prototype state navigation" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="01-alert.html">01 Alert</a><a href="02-compose-empty.html">02 Empty</a>
+    <a href="03-compose-filled.html">03 Filled</a><a href="04-confirm.html">04 Confirm</a>
+    <a href="05-sending.html">05 Sending</a><a href="06-error.html">06 Error</a>
+    <a href="07-sent.html">07 Sent</a><a href="08-recalled.html">08 Recalled</a>
+  </nav>
+</footer>
+</main>
 </body>
 </html>
