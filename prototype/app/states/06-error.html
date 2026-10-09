@@ -1,27 +1,54 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>M-06 / D-06 Validation error — Merit Order</title>
-  <link rel="stylesheet" href="../styles/tokens.css">
-  <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/components.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-06 / D-06 / Validation error — Merit Order</title>
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="../styles/base.css">
+<link rel="stylesheet" href="../styles/components.css">
+<script src="scripts/app.js" defer></script>
 </head>
-<!--
-  OWNER: Altesse
-  State 06: Server rejected. Add .is-error to the failing field, fill .field__error with icon+word, KEEP all typed values. Button 'Fix and retry'.
-  Build from GL1-BUILD-SHEET.md (Page 4 table) and copy the accessible pattern in
-  02-compose-empty.html (labels, aria-describedby, real <button>s, words not colour alone).
-  Keep the same .frame / .layout shell so it adapts at 390px and 1440px.
--->
 <body>
-  <main class="frame">
-    <h1 class="t-heading-l">Send curtailment notice</h1>
-    <p class="t-body t-secondary">Frame 06 — Validation error</p>
+<main class="frame">
+<header class="stack" style="gap:8px;">
+  <p class="eyebrow">Merit Order · Desk Operator</p>
+  <h1 class="t-heading-l">Send curtailment notice</h1>
+  <p class="t-body t-secondary">Step 4 of 4 — could not send</p>
+</header>
 
-    <!-- TODO (Altesse): build this state. Delete this comment when done. -->
+<div class="layout">
+  <aside class="alert-card" aria-label="Alert being escalated">
+    <h2 class="t-heading-m">Alert A-4821</h2><p class="t-body"><strong>Northside Logistics Ltd</strong></p>
+    <p class="t-body t-secondary">Site S-203 · 2500 11 St SE, Calgary</p><p class="t-body">Exposure: <strong>$4,180</strong> this hour</p>
+    <div class="banner banner--info"><span class="banner__icon" aria-hidden="true">i</span><p class="t-body">Recipient is locked to the site on this alert.</p></div>
+  </aside>
+  <form class="panel" id="notice-form" aria-labelledby="form-title">
+    <h2 id="form-title" class="t-heading-m" style="margin-bottom:16px;">Notice details</h2>
+    <!-- GOV.UK error summary. In the live app this takes focus on load (tabindex="-1" + focus()); static frame just shows it. -->
+    <div class="banner banner--error" role="alert" tabindex="-1" aria-labelledby="error-summary-title">
+      <span class="banner__icon" aria-hidden="true">!</span>
+      <div><p class="t-body" id="error-summary-title"><strong>There is a problem</strong></p>
+        <ul style="margin:4px 0 0; padding-left:16px;"><li><a href="#email">Error: contact email missing for this site</a></li></ul></div>
+    </div>
+    <div class="field"><label class="field__label" for="site">Recipient site</label><input class="field__control" id="site" value="S-203 — Northside Logistics Ltd" readonly></div>
+    <div class="field"><label class="field__label" for="business">Business</label><input class="field__control" id="business" value="Northside Logistics Ltd" readonly></div>
+    <div class="field is-error"><label class="field__label" for="email">Contact email <span class="required">Required</span></label><input class="field__control" id="email" type="email" value="" aria-invalid="true" aria-describedby="email-err"><p class="field__error" id="email-err"><span aria-hidden="true">!</span> Error: contact email missing for this site. Add it before sending.</p></div>
+    <div class="field"><label class="field__label" for="reason">Reason for curtailment <span class="required">Required</span></label><textarea class="field__control" id="reason" name="reason" aria-describedby="reason-help">Demand exceeded the agreed site limit. Reduce load to the contracted level during the curtailment window.</textarea><p class="field__help" id="reason-help">A second operator should be able to act on this at handover.</p></div>
+    <div class="field"><label class="field__label" for="window">Curtailment window <span class="required">Required</span></label><input class="field__control" id="window" name="window" type="datetime-local" value="2026-10-09T18:30"></div>
+    <div class="actions"><button class="btn btn--primary" id="retry-button" type="submit">Fix and retry</button><a class="btn btn--secondary" href="03-compose-typing.html">Back</a></div>
+  </form>
+</div>
 
-  </main>
+<footer style="margin-top:32px;padding-top:16px;border-top:1px solid #CBD5E1;">
+  <p class="t-label t-secondary">Demo data only · Alert A-4821 · Site S-203</p>
+  <nav aria-label="Prototype state navigation" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="01-alert-escalate.html">01 Alert</a><a href="02-compose-empty.html">02 Empty</a>
+    <a href="03-compose-typing.html">03 Filled</a><a href="04-confirm.html">04 Confirm</a>
+    <a href="05-sending.html">05 Sending</a><a href="06-error.html">06 Error</a>
+    <a href="07-sent.html">07 Sent</a><a href="08-recalled.html">08 Recalled</a>
+  </nav>
+</footer>
+</main>
 </body>
 </html>
