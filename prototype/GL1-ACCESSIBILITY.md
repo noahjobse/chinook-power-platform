@@ -137,12 +137,16 @@ the dollar amount and then nothing for the meter. They missed the one cue that e
 alt text. The wording also changed from "elevated" to say *direction* and *against what*,
 matching what the bar shows.
 
-**Checked:** _(Melody — fill in after testing)_ open `01-alert-escalate.html` in NVDA with
-Chrome, read the alert card with the down arrow, and press G to jump to graphics.
-- Before (`git stash` or revert the line): meter not announced; G finds nothing.
-- After: "graphic, Exposure rising, above the site's agreed limit".
-- Also run the Accessibility Insights or axe check: the before version shows
-  "aria-prohibited-attr" and the after version is clean.
+**Checked (Melody, 2026-10-09, NVDA + Chrome on Windows 11):** opened the before and after
+versions of `01-alert-escalate.html`. In each, read the alert card with Down Arrow, then went
+to the top of the page and pressed G (next graphic).
+- **Before:** the meter was skipped. Down Arrow went straight from "Estimated exposure this
+  hour" to "Why this alert fired…", and G said "no next graphic".
+- **After:** Down Arrow read "graphic, Exposure rising, above the site's agreed limit" between
+  those two lines, and G jumped to the meter and read the same.
+- **Result:** fixed. The meter now has a text alternative that screen readers announce
+  (WCAG 1.1.1). Nothing else on the page changed; the two pages look the same and read the
+  same apart from the meter.
 
 In Figma: place the before and after as two copies of the alert card, each with its note and
 the screen reader output.
