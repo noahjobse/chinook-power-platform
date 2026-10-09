@@ -27,6 +27,11 @@
     <hr>
     <p class="t-label t-secondary">Current exposure</p><p style="font-size:30px;line-height:36px;font-weight:750;margin:0;">$4,180</p>
     <p class="t-body">Estimated exposure this hour</p>
+    <svg class="exposure-chart" role="img" aria-label="Exposure over the last 6 hours, rising from about $1,900 to $4,180 and now above the agreed limit." viewBox="0 0 288 68" width="100%" height="64" preserveAspectRatio="none" style="display:block;margin:6px 0;">
+      <line x1="0" y1="26" x2="288" y2="26" stroke="var(--border-control)" stroke-width="1" stroke-dasharray="4 4"/>
+      <polyline points="4,56 50,52 96,46 142,39 188,30 234,18 276,10" fill="none" stroke="var(--feedback-error)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="276" cy="10" r="3.5" fill="var(--feedback-error)"/>
+    </svg>
     <div class="meter" role="img" aria-label="Exposure rising, above the site's agreed limit"><span></span></div>
     <div class="banner banner--error"><span class="banner__icon" aria-hidden="true">!</span><p class="t-body"><strong>Why this alert fired:</strong> Site demand is above its agreed limit and exposure is rising.</p></div>
   </aside>
