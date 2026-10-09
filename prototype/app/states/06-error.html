@@ -8,20 +8,47 @@
   <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="../styles/components.css">
 </head>
-<!--
-  OWNER: Altesse
-  State 06: Server rejected. Add .is-error to the failing field, fill .field__error with icon+word, KEEP all typed values. Button 'Fix and retry'.
-  Build from GL1-BUILD-SHEET.md (Page 4 table) and copy the accessible pattern in
-  02-compose-empty.html (labels, aria-describedby, real <button>s, words not colour alone).
-  Keep the same .frame / .layout shell so it adapts at 390px and 1440px.
--->
 <body>
-  <main class="frame">
-    <h1 class="t-heading-l">Send curtailment notice</h1>
-    <p class="t-body t-secondary">Frame 06 — Validation error</p>
-
-    <!-- TODO (Altesse): build this state. Delete this comment when done. -->
-
-  </main>
+<main class="frame">
+  <h1 class="t-heading-l">Send curtailment notice</h1>
+  <p class="t-body t-secondary">Step 4 of 4 — could not send</p>
+  <div class="layout" style="margin-top: var(--space-6);">
+      <aside class="alert-card" aria-label="Alert being escalated">
+        <h2 class="t-heading-m">Alert A-4821</h2>
+        <p class="t-body"><strong>Northside Logistics Ltd</strong></p>
+        <p class="t-body t-secondary">Site S-203 · 2500 11 St SE, Calgary</p>
+        <p class="t-body">Exposure: <strong>$4,180</strong> this hour</p>
+      </aside>
+      <form class="panel" novalidate aria-labelledby="form-title">
+        <h2 id="form-title" class="t-heading-m" style="margin-bottom: var(--space-4);">Notice details</h2>
+        <div class="banner banner--error" role="alert" style="margin-bottom: var(--space-4);"><span class="banner__icon" aria-hidden="true">!</span><span>Error: we could not send. Fix the field below and retry. Your details are kept.</span></div>
+        <div class="field">
+          <label class="field__label" for="site">Recipient site</label>
+          <input class="field__control" id="site" value="S-203 — Northside Logistics Ltd" readonly aria-describedby="site-help">
+          <p class="field__help" id="site-help">Locked to the site on this alert. You cannot send against another site.</p>
+        </div>
+        <div class="field is-error">
+          <label class="field__label" for="email">Contact email</label>
+          <input class="field__control" id="email" type="email" value="" aria-describedby="email-err">
+          <p class="field__error" id="email-err"><span aria-hidden="true">!</span> Error: contact email missing for this site. Add it before sending.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="reason">Reason for curtailment <span class="required">Required</span></label>
+          <textarea class="field__control" id="reason" placeholder="Why this site is being curtailed" aria-describedby="reason-help">Forecast price above threshold for the next 3 hours; curtail to limit exposure.</textarea>
+          <p class="field__help" id="reason-help">A second operator should be able to act on this at handover.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="window">Curtailment window <span class="required">Required</span></label>
+          <input class="field__control" id="window" type="datetime-local" value="2026-01-14T17:00">
+        </div>
+        <div style="display:flex; gap: var(--space-3); margin-top: var(--space-4);">
+          <button class="btn btn--primary" type="submit">
+            <span class="spinner" aria-hidden="true"></span><span class="btn__label">Fix and retry</span>
+          </button>
+          <button class="btn btn--secondary" type="button">Cancel</button>
+        </div>
+      </form>
+  </div>
+</main>
 </body>
 </html>

@@ -3,25 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>M-01 / D-01 Alert, escalate (entry) — Merit Order</title>
+  <title>M-01 / D-01 Alert, escalate — Merit Order</title>
   <link rel="stylesheet" href="../styles/tokens.css">
   <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="../styles/components.css">
 </head>
-<!--
-  OWNER: Nathan
-  State 01: The alert with an 'Escalate to curtailment notice' primary button.
-  Build from GL1-BUILD-SHEET.md (Page 4 table) and copy the accessible pattern in
-  02-compose-empty.html (labels, aria-describedby, real <button>s, words not colour alone).
-  Keep the same .frame / .layout shell so it adapts at 390px and 1440px.
--->
 <body>
-  <main class="frame">
-    <h1 class="t-heading-l">Send curtailment notice</h1>
-    <p class="t-body t-secondary">Frame 01 — Alert, escalate (entry)</p>
-
-    <!-- TODO (Nathan): build this state. Delete this comment when done. -->
-
-  </main>
+<main class="frame">
+  <h1 class="t-heading-l">Exposure alert</h1>
+  <p class="t-body t-secondary">Step 1 of 4 — review and escalate</p>
+  <div style="max-width: 560px; margin-top: var(--space-6);">
+    <div class="alert-card">
+      <h2 class="t-heading-m">Alert A-4821</h2>
+      <p class="t-body"><strong>Northside Logistics Ltd</strong></p>
+      <p class="t-body t-secondary">Site S-203 · 2500 11 St SE, Calgary</p>
+      <p class="t-body">Exposure: <strong>$4,180</strong> this hour</p>
+      <p class="t-body t-secondary">Fired because forecast pool price crossed this site's threshold.</p>
+    </div>
+    <div style="display:flex; gap: var(--space-3); margin-top: var(--space-4);">
+      <button class="btn btn--primary" type="button">Escalate to curtailment notice</button>
+      <button class="btn btn--secondary" type="button">Dismiss with reason</button>
+    </div>
+  </div>
+</main>
 </body>
 </html>
