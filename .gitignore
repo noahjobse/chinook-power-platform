@@ -1,0 +1,4 @@
+# bonus web app
+prototype/notices.db
+__pycache__/
+*.pyc
