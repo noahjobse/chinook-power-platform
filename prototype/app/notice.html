@@ -132,11 +132,19 @@
       const res = await fetch("/api/notices");
       const data = await res.json();
       if (!data.notices.length) { list.innerHTML = '<li class="muted t-body">No notices sent yet.</li>'; return; }
-      list.innerHTML = "";
+      list.textContent = "";
       for (const n of data.notices) {
+        // Build with textContent so stored values can never inject markup (no innerHTML).
         const li = document.createElement("li");
-        li.innerHTML = '<span class="t-body"><strong>' + n.record + '</strong> &middot; ' + n.business +
-          '</span><br><span class="muted t-label">' + n.created_at + ' UTC</span>';
+        const line = document.createElement("span");
+        line.className = "t-body";
+        const strong = document.createElement("strong");
+        strong.textContent = n.record;
+        line.append(strong, " · " + n.business);
+        const meta = document.createElement("span");
+        meta.className = "muted t-label";
+        meta.textContent = n.created_at + " UTC";
+        li.append(line, document.createElement("br"), meta);
         list.appendChild(li);
       }
     } catch (e) {

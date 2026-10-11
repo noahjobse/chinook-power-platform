@@ -100,6 +100,11 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.split("?")[0].rstrip("/") != "/api/notices":
             return self._send_json(404, {"ok": False, "error": "Not found"})
 
+        # Require JSON so cross-site "simple" form POSTs are rejected.
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            return self._send_json(415, {"ok": False, "error": "Content-Type must be application/json."})
+
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b"{}"
         try:
