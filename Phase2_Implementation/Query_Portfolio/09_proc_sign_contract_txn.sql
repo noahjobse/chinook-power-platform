@@ -1,0 +1,14 @@
+-- Query 9: Stored procedure -- sign a contract and its site links atomically
+-- Category: stored procedure + transaction
+--
+-- Business question: signing a contract must insert the contract row AND its contract_site
+-- coverage rows together, or not at all (no half-written contract).
+--
+-- Tables/columns: INSERT into contract (contract_number, rate_plan_id, start_date, status) and
+--                 one contract_site row per covered site.
+-- Technique hint: CREATE PROCEDURE sp_sign_contract(number, rate_plan_id, site_ids[], start_date)
+--                 doing the inserts in one transaction; the contract_site_no_overlap EXCLUDE
+--                 constraint rejects a site already under an active contract, rolling the whole
+--                 thing back. Demonstrate both the COMMIT and a ROLLBACK path.
+--
+-- TODO (Noah): write the procedure.

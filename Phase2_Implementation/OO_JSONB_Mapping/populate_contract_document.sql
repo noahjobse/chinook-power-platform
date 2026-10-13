@@ -1,0 +1,23 @@
+-- Populate contract_document: one JSONB document per contract, embedding its rate plan (object)
+-- and its covered sites (array), built from the relational tables.
+--
+-- Target: contract_document(contract_id, doc jsonb, built_at)   [created by the dbmate migration]
+--
+-- Technique hint:
+--   INSERT INTO contract_document (contract_id, doc)
+--   SELECT c.contract_id,
+--          jsonb_build_object(
+--            'contract_number', c.contract_number,
+--            'status',          c.contract_status,
+--            'start_date',      c.start_date,
+--            'rate_plan',       jsonb_build_object(...   -- branch FIXED vs FLOATING pricing),
+--            'sites',           (SELECT jsonb_agg(jsonb_build_object('site_id', s.site_id, ...))
+--                                 FROM contract_site cs JOIN site s ON s.site_id = cs.site_id
+--                                 WHERE cs.contract_id = c.contract_id)
+--          )
+--   FROM contract c JOIN rate_plan rp ON rp.rate_plan_id = c.rate_plan_id
+--   LEFT JOIN fixed_rate_plan f ON ...
+--   LEFT JOIN floating_rate_plan fl ON ...
+--   ON CONFLICT (contract_id) DO UPDATE SET doc = EXCLUDED.doc, built_at = now();
+--
+-- TODO (Noah): write the populate statement.

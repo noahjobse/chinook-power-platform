@@ -1,0 +1,11 @@
+-- Query 4: Customers above the 90th percentile of total consumption
+-- Category: subquery + window
+--
+-- Business question: who are our heaviest customers (top decile by total energy)?
+--
+-- Tables/columns: meter_reading -> meter -> site -> customer. Sum per customer.
+-- Technique hint: compute per-customer totals (CTE), then compare to
+--                 percentile_cont(0.9) WITHIN GROUP (ORDER BY total), or use
+--                 NTILE(10) / PERCENT_RANK() OVER (ORDER BY total). Return the top decile.
+--
+-- TODO (Noah): write the query.

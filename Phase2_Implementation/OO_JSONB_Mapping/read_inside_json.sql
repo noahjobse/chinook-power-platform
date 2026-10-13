@@ -1,0 +1,16 @@
+-- Read inside the JSON: a query that reaches into the JSONB document.
+--
+-- Example business question: list all contracts on a FLOATING plan that has a price cap, pulling
+-- the cap out of the nested rate_plan object and counting the covered sites from the array.
+--
+-- Technique hint:
+--   SELECT contract_id,
+--          doc->>'contract_number'               AS contract_number,
+--          doc->'rate_plan'->>'cap_per_mwh'       AS cap_per_mwh,
+--          jsonb_array_length(doc->'sites')       AS n_sites
+--   FROM contract_document
+--   WHERE doc->'rate_plan'->>'type' = 'FLOATING'
+--     AND doc->'rate_plan'->>'cap_per_mwh' IS NOT NULL;
+--   -- (the GIN index on doc supports containment lookups, e.g. doc @> '{"rate_plan":{"type":"FLOATING"}}')
+--
+-- TODO (Noah): write the read query.

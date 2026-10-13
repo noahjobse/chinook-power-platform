@@ -9,6 +9,10 @@ venv/
 # Env / secrets
 .env
 *.local
+# Firebase service-account keys (Phase 2 NoSQL) -- never commit these
+**/serviceAccountKey.json
+**/*-firebase-adminsdk-*.json
+GOOGLE_APPLICATION_CREDENTIALS
 
 # Data artifacts (synthetic output, dumps)
 data/

@@ -109,3 +109,18 @@ attributes, and a second specialization hierarchy strengthens the EER. `customer
 _Rejected:_ a single table with nullable business columns (the nullable sprawl D3 avoids); putting
 the split only on `site` as a rate class (that is the existing `segment`, a different axis, not a
 customer-level specialization).
+
+**D16 — Phase 2 submission surface, JSONB projection, and graded seed scale** · 2026-10-13
+Phase 2 (Implementation + Query Mastery) is delivered through a `Phase2_Implementation/` folder at
+the repo root matching the rubric's prescribed layout, inside the existing `chinook-power` repo (not
+a new repo); it exports from / points to `db/` rather than duplicating logic. The OO/JSONB mapping
+uses `contract` (embeds its rate-plan object + a sites array) via a new `contract_document(contract_id,
+doc jsonb)` table (dbmate migration, GIN index on `doc`); the relational tables stay authoritative,
+the document is a derived projection. The graded seed is **700 sites x 1 year, seed 42**: every major
+entity clears the 100-row floor (the smaller `commercial_customer` subtype lands at ~133; 500 sites
+left it at 90), while dimension tables are allowed above the 100-300 band because the interval fact
+(`meter_reading`, ~6.1M rows) is intentionally large for the analytical queries. _Why:_ a subfolder
+keeps Phase 2 with the live platform the queries reference; `contract` is the entity with real nesting
+(object + array); 700 sites is the smallest round scale that clears the subtype floor. _Rejected:_ a
+separate Phase 2 repo (splits it from `db/`); a smaller 100-300 seed (drops `commercial_customer` under
+the floor); `customer`/`rate_plan` for the JSONB mapping (thinner nesting than `contract`).

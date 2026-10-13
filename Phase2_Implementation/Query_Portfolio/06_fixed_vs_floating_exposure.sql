@@ -1,0 +1,12 @@
+-- Query 6: Consumption and revenue split by fixed vs floating plan
+-- Category: conditional aggregation
+--
+-- Business question: how much of our volume (and revenue) sits on fixed vs floating plans? A
+-- portfolio-exposure KPI.
+--
+-- Tables/columns: meter_reading -> meter -> site -> contract_site -> contract
+--                 -> rate_plan.plan_type.
+-- Technique hint: GROUP BY plan_type, or SUM(CASE WHEN plan_type='FIXED' THEN ... END), with a
+--                 share-of-total column.
+--
+-- TODO (Noah): write the query.

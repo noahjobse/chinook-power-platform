@@ -1,0 +1,15 @@
+-- Query 5: Gross margin per site per month (signature query)
+-- Category: complex multi-join + business insight
+--
+-- Business question: what margin does each site earn per month = revenue billed to the customer
+-- minus the wholesale cost of the energy? The core of the whole project.
+--
+-- Tables/columns: meter_reading -> meter -> site -> contract_site -> contract -> rate_plan
+--                 (+ fixed_rate_plan.price_per_mwh / floating_rate_plan.adder_per_mwh + collar).
+-- Revenue model (document your assumption): FIXED bills consumption * price_per_mwh; FLOATING
+--   bills consumption * (reference_pool_price + adder), optionally collared. Until the AESO pool
+--   price is ingested, use a constant reference price and state it.
+-- Technique hint: join the active contract_site period covering each reading's month, branch on
+--                 plan_type (LEFT JOIN both subtype tables, or CASE), SUM to month + site.
+--
+-- TODO (Noah): write the query.

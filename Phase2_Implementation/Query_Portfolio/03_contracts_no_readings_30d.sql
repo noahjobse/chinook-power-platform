@@ -1,0 +1,12 @@
+-- Query 3: Active contracts whose covered sites logged no readings in the last 30 days
+-- Category: nested / anti-join
+--
+-- Business question: which active contracts have gone quiet (no recent meter data)? A data-gap
+-- or churn signal.
+--
+-- Tables/columns: contract (status='ACTIVE') -> contract_site -> site -> meter -> meter_reading.
+-- Technique hint: NOT EXISTS (correlated subquery) against meter_reading in the last 30 days, or
+--                 a LEFT JOIN ... WHERE mr IS NULL anti-join. Mind open contract_site periods
+--                 (end_date IS NULL).
+--
+-- TODO (Noah): write the query.

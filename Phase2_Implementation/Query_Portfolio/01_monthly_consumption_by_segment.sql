@@ -1,0 +1,11 @@
+-- Query 1: Total consumption per month per customer segment
+-- Category: aggregation + grouping
+--
+-- Business question: how much energy (MWh) does each segment (RES, SML_COMM) consume per
+-- calendar month? A basic trend / resource-use report.
+--
+-- Tables/columns: meter_reading(reading_ts, consumption_mwh) -> meter(site_id)
+--                 -> site(segment_code). Group by month + segment_code.
+-- Technique hint: date_trunc('month', reading_ts), SUM(consumption_mwh), GROUP BY, ORDER BY.
+--
+-- TODO (Noah): write the query.

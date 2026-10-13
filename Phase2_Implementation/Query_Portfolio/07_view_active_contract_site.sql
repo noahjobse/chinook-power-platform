@@ -1,0 +1,13 @@
+-- Query 7: View -- each site's current active contract and plan
+-- Category: views
+--
+-- Business question: a reusable, readable view answering "what is site X on right now?" that the
+-- other queries and the dashboards can build on.
+--
+-- Tables/columns: site -> contract_site (current period: start_date <= today AND
+--                 (end_date IS NULL OR end_date > today)) -> contract (ACTIVE) -> rate_plan
+--                 (+ subtype pricing). One row per currently-covered site.
+-- Technique hint: CREATE VIEW v_active_contract_site AS SELECT ...; expose site_id, segment,
+--                 contract_number, plan_type, and the effective price fields.
+--
+-- TODO (Noah): write the view.

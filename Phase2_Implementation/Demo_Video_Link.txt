@@ -1,0 +1,11 @@
+Demo video (4-6 min), DBAD 4000 Phase 2, Chinook Power, Group 5.
+
+TODO: paste the private YouTube (unlisted) link or the uploaded .mp4/.mov location here before
+submitting to Brightspace.
+
+The demo must show:
+- a quick tour of the schema and sample data
+- several key queries running, with brief explanations
+- the Firestore datastore: at least one CRUD operation and one query
+- the object-oriented / JSONB example and one query against it
+- optional: a stored procedure or trigger in action

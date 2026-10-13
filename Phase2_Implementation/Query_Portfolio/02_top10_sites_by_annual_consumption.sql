@@ -1,0 +1,11 @@
+-- Query 2: Top 10 sites by annual consumption
+-- Category: business insight / KPI (window rank)
+--
+-- Business question: which 10 sites consumed the most in a given year, and what is their rank?
+--
+-- Tables/columns: meter_reading -> meter -> site (+ customer.legal_name for context).
+--                 Filter one year via reading_ts.
+-- Technique hint: SUM per site, then RANK() / ROW_NUMBER() OVER (ORDER BY total DESC), or
+--                 ORDER BY total DESC LIMIT 10. Show site, segment, total_mwh, rank.
+--
+-- TODO (Noah): write the query.

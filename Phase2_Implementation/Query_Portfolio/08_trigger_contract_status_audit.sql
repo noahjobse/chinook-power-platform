@@ -1,0 +1,12 @@
+-- Query 8: Trigger -- log every contract status change to an audit table
+-- Category: triggers
+--
+-- Business question: keep an append-only history of contract status transitions
+-- (ACTIVE -> EXPIRED / CANCELLED) for compliance.
+--
+-- Tables/columns: new table contract_status_audit(audit_id, contract_id, old_status,
+--                 new_status, changed_at); AFTER UPDATE OF contract_status ON contract.
+-- Technique hint: CREATE TABLE for the audit log; a plpgsql trigger function that inserts
+--                 OLD.contract_status / NEW.contract_status when they differ; CREATE TRIGGER.
+--
+-- TODO (Noah): write the audit table, the trigger function, and the trigger.

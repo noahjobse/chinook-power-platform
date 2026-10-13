@@ -13,11 +13,19 @@ See [`docs/`](docs/) for the proposal architecture, the [ERD](docs/erd.md), and 
 
 The Phase 1 deliverable (conceptual + logical model, 3NF) lives across:
 - **EER diagram:** [`docs/erd.md`](docs/erd.md) (Mermaid, crow's-foot)
-- **Relational schema:** `db/migrations/` → generated [`db/schema.sql`](db/schema.sql) (PostgreSQL 18, dbmate)
+- **Relational schema:** `db/migrations/` → generated [`db/schema.sql`](db/schema.sql) (PostgreSQL 16, dbmate)
 - **Normalization rationale + decision log:** [`docs/normalization-rationale.md`](docs/normalization-rationale.md), [`docs/decisions.md`](docs/decisions.md)
 - **Data dictionary:** `docs/data-dictionary.md` _(in progress)_
 
 Modelling tools: dbmate (migrations), Mermaid (ERD). Team contributions are recorded in the Phase 1 report.
+
+## Phase 2 — Implementation and Query Mastery
+
+The Phase 2 deliverable lives in [`Phase2_Implementation/`](Phase2_Implementation/) (the rubric's
+prescribed layout): the exported schema + seed, a 10-query portfolio, a Firestore NoSQL prototype,
+the `contract` object-oriented / JSONB mapping, the implementation report, and the demo link. See
+[`Phase2_Implementation/PLAN.md`](Phase2_Implementation/PLAN.md) for ownership and the schedule, and
+[`Phase2_Implementation/README.md`](Phase2_Implementation/README.md) to run it.
 
 ## Layers
 

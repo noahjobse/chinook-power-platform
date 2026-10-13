@@ -1,0 +1,11 @@
+-- Query 10: Rolling 7-day average consumption per segment
+-- Category: window / trend
+--
+-- Business question: a smoothed daily demand trend per segment (7-day moving average) to see
+-- seasonality without day-to-day noise.
+--
+-- Tables/columns: meter_reading -> meter -> site -> segment. Roll up to daily per segment first.
+-- Technique hint: daily SUM per segment (CTE), then AVG(...) OVER (PARTITION BY segment
+--                 ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW).
+--
+-- TODO (Noah): write the query.
