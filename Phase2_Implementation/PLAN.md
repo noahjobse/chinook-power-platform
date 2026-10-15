@@ -55,16 +55,24 @@ Then three parallel tracks:
 
 | Track | Owner | First | Then | Last |
 |---|---|---|---|---|
-| Postgres | Noah | queries 1-6 | queries 7 view, 8 trigger, 9 proc+txn, 10 window | JSONB: `contract` class + read query |
+| Postgres | Noah | #5 margin + #7 view (these unblock Altesse, do them first) | queries 1-4, 6, 8 trigger, 9 proc+txn, 10 window | JSONB: populate `contract_document` → `contract` class + read query |
 | Firestore | Melody | Firebase project + payload shape | 50+ docs + CRUD + 2 queries | complementarity write-up |
-| Dashboards | Altesse | scaffold vs raw tables | wire in Noah's #5 margin + #7 view | insight write-up + contribution input |
+| Dashboards | Altesse | scaffold vs raw tables + contribution/insight framing | wire in Noah's #5 margin + #7 view | insight write-up + contribution input |
 
-**Convergence:** code-complete and merged to `main` (target Oct 20) → report assembly + screenshots
-→ record the demo → submit report + video link + repo link to Brightspace (target Oct 22, buffer
-before the 23rd).
+**How parallel is it:** mostly async, with two sequence points.
+- **Melody** is fully independent (no Postgres contact), start any time, pure slack.
+- **Noah** can start now. Internal order: #5 and #7 first (they unblock Altesse); the JSONB *read*
+  query needs the *populate* to have run first. The 10 queries are otherwise independent.
+- **Altesse** can start async on tool setup, insight framing, and the contribution table. Her only
+  blocker is a **soft** one: the margin dashboard + active-contract view read Noah's #5 and #7.
+  Once Noah pushes those day one, all three tracks run async with no cross-talk.
 
-Critical path is the Postgres track. Firestore is fully independent. Dashboards trail #5/#7 by a
-day or two but can scaffold meanwhile.
+**Convergence (the one hard sequence point):** the report (pulls everyone's screenshots +
+contribution table) and the demo both need all three tracks finished, so they cannot start early.
+Code-complete and merged to `main` (target Oct 20) → report assembly + screenshots → record the
+demo → submit report + video link + repo link to Brightspace (target Oct 22, buffer before the 23rd).
+
+Critical path is the Postgres track (longest, and it feeds Altesse). Firestore is pure slack.
 
 ## How the pieces connect to the repo
 
