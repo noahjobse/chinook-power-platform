@@ -3,7 +3,7 @@
 
 DC := docker compose
 
-.PHONY: help up down logs psql db-migrate db-rollback db-status db-reset db-new venv test load clean
+.PHONY: help up down logs psql db-migrate db-rollback db-status db-reset db-new venv test load grafana-setup grafana clean
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -40,11 +40,22 @@ db-reset: ## Drop the volume, recreate, and re-migrate from scratch
 venv: ## Create the Python dev virtualenv for tests + generator
 	python3 -m venv .venv && ./.venv/bin/pip install -U pip -r db/requirements.txt
 
-test: ## Run the schema/constraint/generator test suite (needs a migrated DB)
-	./.venv/bin/pytest db/tests -v
+test: ## Run the schema/constraint/generator + dashboard test suites (needs a migrated DB)
+	./.venv/bin/pytest -v
 
 load: ## Generate + load synthetic data. Override scale: make load SITES=500 YEARS=1
 	./.venv/bin/python -m db.synthetic.generate --sites $${SITES:-500} --years $${YEARS:-1}
+
+# psql inside the Postgres container, reading SQL from stdin
+PSQL_IN := $(DC) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -q -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" "$$@"' --
+
+grafana-setup: up ## Build dashboard objects + read-only Grafana login (rerun after `make load`)
+	$(PSQL_IN) < Phase2_Implementation/Query_Portfolio/07_view_active_contract_site.sql
+	$(PSQL_IN) < grafana/sql/dashboard_objects.sql
+	$(PSQL_IN) -v reader_password="$${GRAFANA_DB_PASSWORD:-grafana_reader}" < grafana/sql/grafana_reader.sql
+
+grafana: up ## Start Grafana with the provisioned dashboards on http://localhost:3000
+	$(DC) --profile dashboards up -d grafana
 
 clean: ## Stop services and remove the data volume
 	$(DC) down -v

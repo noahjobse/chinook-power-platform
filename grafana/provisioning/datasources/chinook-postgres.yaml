@@ -1,0 +1,20 @@
+# Postgres data source for the dashboards. Connects as the read-only grafana_reader
+# login created by `make grafana-setup` (grafana/sql/grafana_reader.sql).
+apiVersion: 1
+
+datasources:
+  - name: Chinook Postgres
+    uid: chinook-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_reader
+    isDefault: true
+    editable: false
+    jsonData:
+      database: $POSTGRES_DB
+      sslmode: disable
+      postgresVersion: 1500
+      timescaledb: false
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD
