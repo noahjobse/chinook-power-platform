@@ -30,6 +30,9 @@ _Owner: Noah (SQL + JSONB), Melody (NoSQL)._ Cover:
 _Owner: Noah._ The 10 queries live in `../Query_Portfolio/`. For each: one line on the business
 question, the technique it demonstrates, and a screenshot or excerpt of its output.
 
+Dashboards and business insights built on queries #5 and #7 (Altesse): see
+[`DASHBOARDS.md`](DASHBOARDS.md), with screenshots in `screenshots/dashboard_*.png`.
+
 ## 4. Firestore datastore
 
 _Owner: Melody._ Cover: the collection + document shape (nested map/array/subcollection), the CRUD
@@ -54,9 +57,13 @@ _Owner: all (Noah assembles)._ List every team member with specific, task-based 
 |---|---|---|
 | Noah Jobse | Operational DB + queries + JSONB + coordination | _e.g. schema + migrations, the 10-query portfolio, the contract JSONB mapping, report assembly_ |
 | Melody Shih | Firestore datastore | _e.g. Firebase setup, the AESO payload seed, CRUD + the two Firestore queries_ |
-| Altesse Imena | Dashboards + insights | _e.g. the margin / exposure dashboards and the business-insight write-up_ |
+| Altesse Imena | Dashboards + insights | Built the historical-margin and exposure Grafana dashboards on queries #5 and #7, provisioned as code (data source, dashboards, read-only database login); added the materialized views and `dash_margin_*` functions that reproduce query #5 at any wholesale price in ~10 ms, with tests and CI; wrote the business-insight write-up (`DASHBOARDS.md`) and its recommendations, checked against AESO's published 2024 and 2025 pool prices. |
 
 ## 8. AI-use note
 
 _Owner: all._ Per the repo working agreement: humans hand-wrote the consequential SQL and logic;
 Claude Code scaffolded repo structure, wrote the tests, and reviewed. Note it here for honesty.
+
+- Altesse (dashboards + insights): Claude Code wrote the dashboard work at my request: the Grafana
+  dashboards and provisioning, the dashboard SQL objects, their tests, and the first draft of
+  `DASHBOARDS.md`. I set the scope and am responsible for the content.
