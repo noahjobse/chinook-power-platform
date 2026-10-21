@@ -31,3 +31,12 @@ def test_delete_removes_document(db, collection):
     doc_id = create_event(db, collection, make_event(0))
     delete_event(db, collection, doc_id)
     assert read_event(db, collection, doc_id) is None
+
+
+def test_update_nested_field_keeps_siblings(db, collection):
+    event = make_event(0)
+    doc_id = create_event(db, collection, event)
+    update_event(db, collection, doc_id, {"meta.provisional": not event["meta"]["provisional"]})
+    meta = read_event(db, collection, doc_id)["meta"]
+    assert meta["provisional"] is not event["meta"]["provisional"]
+    assert meta["source"] == event["meta"]["source"]
