@@ -48,13 +48,9 @@ No passwords, API keys, connection strings, or Firebase service-account key file
 
 - **PostgreSQL:** connection settings come from `.env` (copied from `.env.example`, and
   `.env` is gitignored). Local dev credentials are the non-secret defaults `chinook:chinook`.
-- **Firebase:** the Admin SDK needs a service-account JSON key. **Do not commit it.** Download it
-  from the Firebase console, save it outside version control (the repo gitignores
-  `**/serviceAccountKey.json` and `**/*-firebase-adminsdk-*.json`), and point the SDK at it with an
-  environment variable:
-
-  ```bash
-  export GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/serviceAccountKey.json
-  ```
-
-  `NoSQL_Prototype/README.md` documents the exact project id and the scripts that read this.
+- **Firebase:** no key file is used. The Admin SDK authenticates with Application Default
+  Credentials from a one-time `gcloud auth login --update-adc` browser sign-in, stored in the
+  user's gcloud config dir outside the repo. Access is granted per Google account via IAM on the
+  Firebase project. If a service-account key is ever used instead, it must not be committed (the
+  repo gitignores `**/serviceAccountKey.json` and `**/*-firebase-adminsdk-*.json`).
+  `NoSQL_Prototype/README.md` documents the project id and exact commands.
