@@ -135,3 +135,21 @@ strongest answer to the rubric's "how to supply credentials". _Rejected:_ a down
 service-account JSON key + `GOOGLE_APPLICATION_CREDENTIALS` (the original brief; still works as a
 fallback, and the key-file gitignore patterns stay as a backstop). _Accepted gap:_ teammates need an
 IAM grant on the project (e.g. `roles/datastore.user`) before the scripts run under their own sign-in.
+
+**D18 — Dashboards: provisioned Grafana over a price-independent usage aggregate** · 2026-10-20
+The margin and exposure dashboards (`grafana/dashboards/*.json`, Grafana 13.2.4) are provisioned as
+code. They read two materialized views and two SQL functions built by `make grafana-setup`
+(`grafana/sql/dashboard_objects.sql`): `mv_site_month_usage` pre-aggregates consumption per site,
+month and rate plan, and `dash_margin_detail(p)` / `dash_margin_site_month(p)` apply a wholesale
+price `p` to it. With a flat wholesale price, `SUM(consumption * rate) = rate * SUM(consumption)`
+exactly, so `dash_margin_site_month(p)` returns query #5's rows for any `p` (tested), in ~10 ms instead
+of ~3 s per panel. The wholesale price is a dashboard variable with fixed choices ($0 to the $999.99
+AESO cap), not free text. Grafana logs in as `grafana_reader` (SELECT only, read-only transactions,
+30 s timeout). The hourly load panel uses UTC hours because the synthetic generator applies its daily
+shape to UTC hours. _Why:_ panels re-run their SQL on every load and variable change, so a 3 s query
+per panel is unusable; a flat-price what-if is the honest exposure view until AESO prices land.
+_Rejected:_ running #5 per panel (~30 s dashboard); a `wholesale_price`-specific materialized view
+(would need a rebuild per price); a free-text price box (raw SQL injection into the panel query);
+Grafana as the `chinook` owner login (dashboards could write); Alberta local hours (shows the
+generator's UTC artifact as a 02:00-12:00 workday). _Revisit:_ once the hourly pool price is ingested,
+the price must join per hour, so the aggregate must keep the hour (or use the price table directly).

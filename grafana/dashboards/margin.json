@@ -1,0 +1,936 @@
+{
+  "uid": "chinook-margin",
+  "title": "Chinook Power: Historical margin",
+  "description": "Gross margin per site and month (query #5) at an assumed flat wholesale price.",
+  "tags": [
+    "chinook",
+    "phase2"
+  ],
+  "timezone": "utc",
+  "editable": false,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "time": {
+    "from": "2025-01-01T00:00:00.000Z",
+    "to": "2025-12-31T23:59:59.000Z"
+  },
+  "refresh": "",
+  "fiscalYearStartMonth": 0,
+  "timepicker": {},
+  "templating": {
+    "list": [
+      {
+        "type": "custom",
+        "name": "wholesale_price",
+        "label": "Wholesale price ($/MWh)",
+        "description": "Assumed flat wholesale (AESO pool) price. Query #5 uses $50 until the real hourly price is ingested.",
+        "query": "0,25,50,75,100,150,200,300,500,999.99",
+        "current": {
+          "text": "50",
+          "value": "50"
+        },
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "hide": 0
+      },
+      {
+        "type": "query",
+        "name": "segment",
+        "label": "Segment",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chinook-pg"
+        },
+        "query": "SELECT segment_code AS __value, description AS __text FROM segment ORDER BY 1",
+        "definition": "SELECT segment_code AS __value, description AS __text FROM segment ORDER BY 1",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "sort": 1
+      },
+      {
+        "type": "custom",
+        "name": "plan_type",
+        "label": "Plan type",
+        "query": "FIXED,FLOATING",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Exposure",
+      "type": "link",
+      "url": "/d/chinook-exposure",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Historical gross margin** = revenue billed to customers minus the wholesale cost of the energy, per site and month (query #5). **Assumption:** the AESO pool price is not ingested yet, so wholesale is one flat price for every hour: pick it with *Wholesale price* above (default **$50/MWh**, as in #5). All money is Canadian dollars. Months are UTC calendar months, as in #5."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Revenue",
+      "description": "Energy billed to customers (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(revenue) AS value FROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Wholesale cost",
+      "description": "Consumption x the assumed wholesale price (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(wholesale_cost) AS value FROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Gross margin",
+      "description": "Revenue minus wholesale cost (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(gross_margin) AS value FROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Margin %",
+      "description": "Gross margin as a share of revenue.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(gross_margin) / NULLIF(SUM(revenue), 0) AS value FROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "percentunit",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Volume",
+      "description": "Energy consumed (MWh).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(consumption_mwh) AS value FROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "unit": "suffix: MWh",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Margin per MWh",
+      "description": "Average gross margin earned on each MWh (CAD/MWh).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(gross_margin) / NULLIF(SUM(consumption_mwh), 0) AS value FROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Monthly gross margin by plan type",
+      "description": "Gross margin per month, stacked by plan type (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT month::timestamptz AS time, plan_type AS metric, SUM(gross_margin) AS value\nFROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)\nGROUP BY 1, 2 ORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "lineWidth": 1,
+            "barAlignment": 0,
+            "showPoints": "never"
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FIXED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FLOATING"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fixed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "floating"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Monthly revenue vs wholesale cost",
+      "description": "The gap between the lines is the gross margin. Both follow volume, which peaks in winter (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT month::timestamptz AS time, SUM(revenue) AS \"Revenue\", SUM(wholesale_cost) AS \"Wholesale cost\"\nFROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)\nGROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "always",
+            "pointSize": 5
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Margin per MWh by rate plan",
+      "description": "Fixed plans earn their price minus wholesale; floating plans earn their adder (unless the collar binds). A negative bar means the plan loses money at the selected wholesale price (CAD/MWh).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT plan_name AS plan, SUM(gross_margin) / NULLIF(SUM(consumption_mwh), 0) AS \"Margin per MWh\"\nFROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)\nGROUP BY plan_name ORDER BY 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          },
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "plan",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "colorByField": "Margin per MWh",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Monthly consumption by segment",
+      "description": "Energy consumed per month by segment (MWh). Alberta load is winter-heating dominated.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT month::timestamptz AS time, segment_code AS metric, SUM(consumption_mwh) AS value\nFROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)\nGROUP BY 1, 2 ORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "lineWidth": 1,
+            "barAlignment": 0,
+            "showPoints": "never"
+          },
+          "unit": "suffix: MWh"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Lowest-margin sites",
+      "description": "The 10 sites with the lowest gross margin in the selected period (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT site_id AS \"Site\", segment_code AS \"Segment\",\n       string_agg(DISTINCT plan_name, ', ') AS \"Rate plan\",\n       SUM(consumption_mwh) AS \"Volume (MWh)\",\n       SUM(gross_margin) AS \"Gross margin\",\n       SUM(gross_margin) / NULLIF(SUM(consumption_mwh), 0) AS \"Margin per MWh\"\nFROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)\nGROUP BY site_id, segment_code\nORDER BY \"Gross margin\" ASC, site_id\nLIMIT 10"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Gross margin|Margin per MWh"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Volume (MWh)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Highest-margin sites",
+      "description": "The 10 sites with the highest gross margin in the selected period (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT site_id AS \"Site\", segment_code AS \"Segment\",\n       string_agg(DISTINCT plan_name, ', ') AS \"Rate plan\",\n       SUM(consumption_mwh) AS \"Volume (MWh)\",\n       SUM(gross_margin) AS \"Gross margin\",\n       SUM(gross_margin) / NULLIF(SUM(consumption_mwh), 0) AS \"Margin per MWh\"\nFROM dash_margin_detail($wholesale_price) WHERE $__timeFilter(month) AND segment_code IN ($segment) AND plan_type IN ($plan_type)\nGROUP BY site_id, segment_code\nORDER BY \"Gross margin\" DESC, site_id\nLIMIT 10"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Gross margin|Margin per MWh"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Volume (MWh)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

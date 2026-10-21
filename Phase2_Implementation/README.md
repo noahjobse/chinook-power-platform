@@ -29,6 +29,8 @@ make venv                       # one-time: create the Python venv for the gener
 make load SITES=700 YEARS=1     # generate + load the Phase 2 sample data (see below)
 make test                       # run the schema / constraint / generator test suite
 make psql                       # open a psql shell to run the query portfolio
+make grafana-setup              # build the dashboard objects (rerun after any `make load`)
+make grafana                    # start Grafana: http://localhost:3000 (margin + exposure dashboards)
 ```
 
 ### Datasets

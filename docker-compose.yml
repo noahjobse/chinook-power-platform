@@ -32,15 +32,33 @@ services:
       - .:/app
     working_dir: /app
 
+  # Dashboards. Started via `make grafana` (after `make grafana-setup`); not part of `make up`.
+  # Data source + dashboards are provisioned from grafana/ (as code, read-only mounts).
+  grafana:
+    image: grafana/grafana:13.2.4
+    container_name: chinook-grafana
+    profiles: ["dashboards"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      # Local demo: anyone on this machine can view (not edit) without logging in.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/margin.json
+      # Read by provisioning/datasources/chinook-postgres.yaml
+      POSTGRES_DB: ${POSTGRES_DB:-chinook}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana_reader}
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
   # --- Future services (stubs; uncomment + add build contexts when built) ---
-  # grafana:
-  #   image: grafana/grafana:11
-  #   ports: ["3000:3000"]
-  #   volumes:
-  #     - ./grafana/provisioning:/etc/grafana/provisioning
-  #   depends_on: [postgres]
-  #
-  # api:            # FastAPI over the DB, for the frontend's accessible native components
+  # api:           # FastAPI over the DB, for the frontend's accessible native components
   #   build: ./api
   #   ports: ["8000:8000"]
   #   depends_on: [postgres]
@@ -52,3 +70,4 @@ services:
 
 volumes:
   pgdata:
+  grafana-data:
