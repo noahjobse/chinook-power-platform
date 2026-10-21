@@ -2,7 +2,7 @@
 
 _Owner: Altesse._ Two Grafana dashboards built on query #5 (gross margin per site per month) and
 view #7 (active contract per site). How to run them: [`../../grafana/README.md`](../../grafana/README.md).
-Design decisions: [`../../docs/decisions.md`](../../docs/decisions.md) D17.
+Design decisions: [`../../docs/decisions.md`](../../docs/decisions.md) D18.
 
 All figures are for the Phase 2 sample data (700 sites, calendar year 2025, synthetic), in Canadian
 dollars, at the **assumed flat wholesale price of $50/MWh** used by query #5 unless stated otherwise.

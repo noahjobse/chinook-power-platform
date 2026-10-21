@@ -41,7 +41,7 @@ the dashboards read a pre-aggregate instead. `mv_site_month_usage` sums consumpt
 and rate plan (independent of price). `dash_margin_detail(p)` applies wholesale price `p` with #5's
 revenue model (fixed: `price_per_mwh`; floating: `clamp(p + adder, floor, cap)`). With one flat price,
 this gives exactly #5's numbers (`tests/test_dashboard_objects.py` checks it at five prices) in
-~10 ms. Background and rejected options: [`docs/decisions.md`](../docs/decisions.md) D17.
+~10 ms. Background and rejected options: [`docs/decisions.md`](../docs/decisions.md) D18.
 
 The materialized views are snapshots: after reloading data, rerun `make grafana-setup`.
 

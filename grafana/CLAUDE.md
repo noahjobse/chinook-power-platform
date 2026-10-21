@@ -23,5 +23,5 @@ Dashboards (historical margin + exposure), also the panels `frontend/` embeds. O
 - `make grafana` — start Grafana on `http://localhost:3000`.
 - `make test` — includes `grafana/tests` (needs a migrated DB; loaded data optional).
 
-See root `CLAUDE.md` and `../docs/decisions.md` (D9, D17).
+See root `CLAUDE.md` and `../docs/decisions.md` (D9, D18).
 **Self-maintaining:** update this file automatically whenever a `grafana/` convention changes.
