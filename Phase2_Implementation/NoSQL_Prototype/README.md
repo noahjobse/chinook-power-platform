@@ -25,25 +25,40 @@ NoSQL_Prototype/
   seed.py       # generate + write 50+ price-event documents (firebase-admin)
   crud.py       # one create / read / update / delete demonstration each
   queries.py    # query 1: filter + order; query 2: aggregate count
-  requirements.txt   # firebase-admin
+  requirements.txt   # firebase-admin, pytest
   notes.md      # complementarity + authoritative-copy paragraph + screenshots
+  tests/        # Claude-maintained; defines what each stub must do
 ```
+
+`seed.py`, `crud.py` and `queries.py` start as stubs (function signatures + docstrings that raise
+`NotImplementedError`). Run the tests from this folder with `.venv/Scripts/python -m pytest`. Every
+test fails until its function is written. Firestore tests use the real project with your sign-in,
+but each one writes to its own `test_price_events_<random>` collection and deletes it afterwards. They
+skip when no credentials are present, and they are not part of CI (`pytest.ini` scopes them here).
 
 ## Runtime + credentials
 
 - Real Firebase project, driven by the `firebase-admin` Python SDK (more screen-reader-friendly
   than the console; use the console only for screenshots).
-- **Do not commit the service-account key.** Download it from the Firebase console, keep it out of
-  the repo, and point the SDK at it:
+- **Firebase project:** `chinook-power-g5` (Firestore Standard edition, `northamerica-northeast1`,
+  free tier). Provisioned from the terminal with `gcloud` (see D17 in `docs/decisions.md`).
+- **Credentials: Google sign-in, no key file.** The SDK uses Application Default Credentials, saved
+  in your gcloud config dir (outside the repo) by a one-time browser sign-in:
 
   ```bash
-  pip install firebase-admin
-  export GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/serviceAccountKey.json
-  python seed.py
+  gcloud auth login --update-adc
+  gcloud config set project chinook-power-g5
+  gcloud auth application-default set-quota-project chinook-power-g5
+  python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Windows path
+  .venv/Scripts/python seed.py
   ```
 
-  The repo gitignores `**/serviceAccountKey.json` and `**/*-firebase-adminsdk-*.json`. Record the
-  Firebase **project id** (not the key) in `notes.md` so the report can cite the setup.
+  Initialize with `firebase_admin.initialize_app(options={"projectId": "chinook-power-g5"})`.
+  Teammates need an IAM grant on the project (e.g. `roles/datastore.user`) before this works under
+  their own sign-in.
+- **Fallback (not used):** a downloaded service-account key via `GOOGLE_APPLICATION_CREDENTIALS`.
+  If anyone ever uses one, never commit it; the repo gitignores `**/serviceAccountKey.json` and
+  `**/*-firebase-adminsdk-*.json` as a backstop.
 
 ## Document shape (example)
 

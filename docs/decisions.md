@@ -124,3 +124,14 @@ keeps Phase 2 with the live platform the queries reference; `contract` is the en
 (object + array); 700 sites is the smallest round scale that clears the subtype floor. _Rejected:_ a
 separate Phase 2 repo (splits it from `db/`); a smaller 100-300 seed (drops `commercial_customer` under
 the floor); `customer`/`rate_plan` for the JSONB mapping (thinner nesting than `contract`).
+
+**D17 — Firestore credentials via Google sign-in (ADC), no service-account key** · 2026-10-21
+The Firestore prototype runs against Firebase project `chinook-power-g5` (Firestore Standard,
+`northamerica-northeast1`, free tier), provisioned from the terminal with `gcloud`. The
+`firebase-admin` SDK authenticates with Application Default Credentials from
+`gcloud auth login --update-adc`, stored in the user's gcloud config dir, outside the repo. _Why:_ no
+key file exists, so there is nothing to leak, move, or gitignore, and no env var to set; it is the
+strongest answer to the rubric's "how to supply credentials". _Rejected:_ a downloaded
+service-account JSON key + `GOOGLE_APPLICATION_CREDENTIALS` (the original brief; still works as a
+fallback, and the key-file gitignore patterns stay as a backstop). _Accepted gap:_ teammates need an
+IAM grant on the project (e.g. `roles/datastore.user`) before the scripts run under their own sign-in.
