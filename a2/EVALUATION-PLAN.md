@@ -442,7 +442,10 @@ rejected alternative (a percentage rule) and why two or three sessions cannot es
 you checked it (apply the rule to the pilot log as a dry run; a second member sorts the same log the
 same way). Do not reuse Noah's or Melody's decision.
 
-### Nathan Woyessa (seed, write 150 to 250 words)
-Decision you owned: the tasks are given as scenarios with a reason and a goal ("send that customer a
-curtailment notice"), never as click instructions ("press Send"). Cover the four parts: the decision,
-the evidence, the rejected alternative (step-by-step instructions) and why they would hide whether the screen is findable, and how you checked it (the pilot in Section 6: did the participant know what to do from the scenario alone). Do not reuse another member's decision.
+### Nathan Woyessa (the task scenario)
+
+I decided that the participants should receive a task scenario explaining their goal rather than telling them exactly which buttons to press. In our Merit Order prototype the participants are asked to send a curtailment notice using the information on their persona card. I chose this approach because I wanted to see whether someone could understand the task and navigate the interface independently rather than just following directions.
+
+I rejected giving participants the step by step instructions because it could hide usability problems. If I told someone exactly where to click they might end up completing the task successfully even if the interface itself was confusing. This is especially relevant for our prototype because sending a notice to the wrong customer is a very high stake mistake. The participant needs to be able to identify the correct actions from the scenario and the information provided.
+
+To check this decision I included a pilot in Section 6 to see whether a participant could understand the scenario and know what to do without additional instructions. The pilot would also check when the task wording is clear and whether the success criteria can be applied. If the pilot cannot be conducted before submission then I will record that honestly rather than inventing the results. Further usability sessions can provide more evidence about if the scenario works as intended.
