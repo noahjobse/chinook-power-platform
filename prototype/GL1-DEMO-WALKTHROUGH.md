@@ -62,8 +62,8 @@ Honest contribution log. Final wording for submission is the team's call.
   (05 / 06 / 08) were completed by Noah.
 
 ## Sources + AI disclosure (for the Cover)
-- Sources: Figma Education; WCAG 2.2 AA; GOV.UK Design System (error-summary and
-  disabled-button guidance); icon glyphs are Unicode characters (no third-party icon set).
+- Sources: Figma Education; WCAG 2.2 AA; GC Design System (Government of Canada,
+  design-system.canada.ca; error summary and disabled-button guidance); icon glyphs are Unicode characters (no third-party icon set).
 - AI assistance: Claude (Anthropic) was used to scaffold the design system and build sheet,
   draft screens, and wire navigation. The team reviewed every value, verified the screens, and
   Melody confirmed accessibility on a screen reader. Invented data only.

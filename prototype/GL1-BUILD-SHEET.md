@@ -183,8 +183,9 @@ Show each control in its **focus** variant: a 2px `focus/ring` outline with a 2p
 Decisions behind this order:
 - **Review and send stays enabled** in the empty state. A disabled button gets no Tab stop,
   so a keyboard or screen reader user never finds it and can't tell why they're stuck. If it's
-  pressed too early, the field errors appear instead. This follows the GOV.UK Design System,
-  which advises against disabled buttons. **This needs a change to `02` (Nathan).**
+  pressed too early, the field errors appear instead. This follows the GC Design System
+  (Canada) button guidance: use a disabled button sparingly and, where possible, block an
+  incomplete form with an error message instead. **This needs a change to `02` (Nathan).**
 - The read-only fields keep their Tab stops. That way the operator hears which business and
   site they're about to notify before typing anything, which matters for the wrong-recipient risk.
 - There is no Back button on `02`, so it's not numbered. If Nathan adds one, it becomes #1
@@ -308,6 +309,27 @@ In Figma: place the before and after as two copies of the alert card, each with 
 the screen reader output.
 
 
+### 8. Error state check — `06 Validation error`
+
+**Checked (Melody, 2026-10-22, NVDA + Chrome on Windows 11):** opened `06-error.html` and went
+through the error with the keyboard only.
+- **On arrival:** NVDA read the error summary, so the error was heard without having to look for it.
+- **Headings (H):** H went "Send curtailment notice", "Alert A-4821", "Notice details" and skipped
+  "There is a problem", because it is bold text, not a heading. A user moving by heading does not land
+  on the error. The GC Design System (Canada) error summary, `gcds-error-summary`, renders its title
+  as an `<h2>` inside a `role="alert"` container that takes focus on submit (request below).
+- **Summary:** read "There is a problem", a list with one item, and the link "Error: contact email
+  missing for this site".
+- **Link:** Enter moved focus to Contact email, which was read with its "Required" label, "invalid
+  entry", and the error message after the label.
+- **Typed values kept:** Tab read the reason text and the curtailment window as entered.
+- **Tab order:** error link, Recipient site, Business, Contact email, Reason, window parts, Fix and
+  retry, Back, then the footer links.
+- **Result:** the error is given in words, linked to its field and announced, not shown by colour
+  alone (WCAG 1.4.1, 3.3.1, 4.1.2). One problem found: the summary title is not a heading
+  (WCAG 1.3.1, 2.4.6). Known gap: in the static frame, Fix and retry goes to `07` even
+  with the email still empty, because there is no validation.
+
 ### Requests to teammates (found while checking)
 
 **Nathan (01, 03, 04, 07):**
@@ -326,8 +348,10 @@ the screen reader output.
 **Altesse (05, 06, 08):**
 - `05`: put "Sending…" in a `role="status"` region so it's announced without moving focus.
 - `06`: at the top, add an error summary that takes focus when the page loads
-  (the GOV.UK error summary pattern). In it, link "Error: contact email missing…" to the field.
+  (the GC Design System error summary, `gcds-error-summary`). In it, link "Error: contact email missing…" to the field.
   On the field, connect the message with `aria-describedby` and set `aria-invalid="true"`.
+  (Done in the HTML. Still open, from the 2026-10-22 NVDA check: make "There is a problem" an
+  `<h2>` so H reaches it, as the GC Design System error summary does.)
 - `07` (shared): the countdown should not announce every second. Keep it out of the live
   region and announce only "10 seconds left to recall" and "Recall window closed".
 
