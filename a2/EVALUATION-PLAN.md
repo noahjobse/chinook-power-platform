@@ -392,8 +392,6 @@ _Owner: Nathan._
 
 > not piloted
 
-_(Replace with the four-column log once the pilot in Section 6 is run. Session codes only.)_
-
 ---
 
 ## Individual decision records
