@@ -45,6 +45,8 @@
 }
 textarea.field__control { min-height: 96px; resize: vertical; }
 .field__control:disabled { background: var(--surface-raised); opacity: .7; }
+/* Read-only prefilled fields read as locked, so the empty required fields stand out (GL2 F-06) */
+.field__control[readonly] { background: var(--surface-raised); color: var(--text-secondary); }
 .field__help { font-size: 14px; line-height: 20px; color: var(--text-secondary); }
 /* error variant: red + icon + word, never colour alone */
 .field.is-error .field__control { border-color: var(--feedback-error); border-width: 2px; }
@@ -55,9 +57,9 @@ textarea.field__control { min-height: 96px; resize: vertical; }
 .banner { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); border: 1px solid; }
 .banner__icon { flex: 0 0 auto; font-weight: 700; }
 .banner--info    { border-color: var(--border-control); background: var(--surface-raised); }
-.banner--success { border-color: var(--feedback-success); color: var(--feedback-success); }
-.banner--error   { border-color: var(--feedback-error);   color: var(--feedback-error); }
-.banner--recall  { border-color: var(--feedback-recall);  color: var(--feedback-recall); }
+.banner--success { border-color: var(--feedback-success); color: var(--feedback-success-strong); background: var(--feedback-success-bg); }
+.banner--error   { border-color: var(--feedback-error);   color: var(--feedback-error-strong);   background: var(--feedback-error-bg); }
+.banner--recall  { border-color: var(--feedback-recall);  color: var(--feedback-recall-strong);  background: var(--feedback-recall-bg); }
 
 /* ---- 7 Alert card ---- */
 .alert-card { border: 1px solid var(--border-control); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-2); }

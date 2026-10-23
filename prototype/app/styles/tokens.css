@@ -14,6 +14,12 @@
   --color-red-700:   #B91C1C;
   --color-green-700: #15803D;
   --color-amber-700: #B45309;
+  --color-red-800:   #991B1B;
+  --color-green-800: #166534;
+  --color-amber-800: #92400E;
+  --color-red-50:    #FEF2F2;
+  --color-green-50:  #F0FDF4;
+  --color-amber-50:  #FFFBEB;
 
   /* ---- primitive: spacing ---- */
   --space-1: 4px;
@@ -40,5 +46,12 @@
   --feedback-error:      var(--color-red-700);
   --feedback-success:    var(--color-green-700);
   --feedback-recall:     var(--color-amber-700);
+  /* darker text + light tinted backgrounds for status banners (GL2 revision, F-07/F-04) */
+  --feedback-error-strong:   var(--color-red-800);
+  --feedback-success-strong: var(--color-green-800);
+  --feedback-recall-strong:  var(--color-amber-800);
+  --feedback-error-bg:    var(--color-red-50);
+  --feedback-success-bg:  var(--color-green-50);
+  --feedback-recall-bg:   var(--color-amber-50);
   --focus-ring:          var(--color-blue-700);
 }
