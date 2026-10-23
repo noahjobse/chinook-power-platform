@@ -327,7 +327,7 @@ Page numbers are added once the plan is exported to Word or PDF.
 | Consent, data and accessibility checks | Section 4, pages __ |
 | Individual decision records | end of this document, pages __; each member also submits their own record to the Assignment 2 individual folder |
 
-**Figma prototype:** [link to be added before submission]
+**Figma prototype:** https://www.figma.com/design/2Hxc7IuimQj3mWpV6Corb5/
 
 ### Member-led
 - Noah led Sections 1, 2 and 3 (questions and decisions, method and script, measures and event log) and
