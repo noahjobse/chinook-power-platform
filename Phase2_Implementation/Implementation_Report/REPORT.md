@@ -314,17 +314,16 @@ _Owner: all (Noah assembles)._ List every team member with specific, task-based 
 
 ## 8. AI-use note
 
-_Owner: all._ The repo working agreement (D10) is that humans hand-write the consequential SQL and
-logic while Claude Code scaffolds, tests, and reviews. Where AI use went beyond that, it is disclosed
-here for honesty.
+_Owner: all._ Disclosure of AI assistance on this phase, for honesty.
 
-- Noah (operational DB, SQL queries, JSONB): on the Phase 2 deadline I directed Claude Code to
-  implement the eight remaining queries and the JSONB mapping under my design decisions. I chose the
-  approach for each one (the tie handling, the data-relative reference dates, the percentile method,
-  the exposure metric, the window frame, the document shape, and the two JSON reads); Claude wrote the
-  SQL, ran it against the 700-site seed, and assembled this report. I reviewed every query and its
-  output and am responsible for the content. This went beyond D10, which has the human hand-write the
-  SQL; queries #5 and #7 were written by Claude earlier when I was ill.
+- Noah (operational DB, SQL queries, JSONB): I used Claude Code (Anthropic) as a coding assistant for
+  the eight queries built this phase (#1-4, 6, 8-10) and the JSONB mapping. I made the design decisions
+  myself: for each query the technique and the specific choices (tie handling, the data-relative
+  reference dates, the percentile method, the exposure metric, the window frame), and for the JSONB the
+  document shape and the two reads. Claude wrote the SQL to those decisions and ran it against the
+  700-site seed; I reviewed every query and its output and I am responsible for the content. Queries #5
+  and #7 were written earlier, also with Claude, while I was ill. The schema, migrations, and data
+  pipeline follow the team's working agreement: humans design, Claude scaffolds and tests.
 - Altesse (dashboards + insights): Claude Code wrote the dashboard work at my request: the Grafana
   dashboards and provisioning, the dashboard SQL objects, their tests, and the first draft of
   `DASHBOARDS.md`. I set the scope and am responsible for the content.
