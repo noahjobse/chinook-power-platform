@@ -2,17 +2,23 @@
 
 DBAD 4000, Group 5: Noah Jobse, Melody Shih, Altesse Imena.
 
-> Skeleton. Each section lists what it must cover (from the rubric) and who writes it. Replace the
-> prompts with the real content; drop screenshots in `screenshots/` and reference them.
-
 ## 1. Environment setup
 
-_Owner: Noah._ Cover:
+_Owner: Noah._
 
-- PostgreSQL version (run `SELECT version();`), and that it runs locally in Docker Compose.
-- Client tools used (psql in the container; pgAdmin / DBeaver if used for screenshots).
-- The Firebase project setup (project id, `firebase-admin` SDK). _Input from Melody._
-- Migration tooling (dbmate) and how to bring the DB up (`make db-migrate`, `make load`).
+**PostgreSQL** runs locally in Docker Compose (`postgres:16` image). `SELECT version()` reports
+**PostgreSQL 16.14** on Debian, x86_64. Two commands bring the whole platform up: `make db-migrate`
+starts the container and applies every migration, and `make load SITES=700 YEARS=1` generates and
+bulk-loads the synthetic data (the graded seed, decision D16: 700 sites × 1 year, ~6.13M meter
+readings). Local credentials are the non-secret defaults `chinook:chinook`.
+
+**Client tools:** `psql` inside the container (`make psql`, or `docker compose exec postgres psql`)
+for running and verifying the queries; the Grafana dashboards (Altesse) read the same database over a
+separate read-only login.
+
+**Migration tooling:** `dbmate` (image `amacneil/dbmate:2`) runs pure-SQL up/down migrations and
+re-dumps the consolidated `db/schema.sql`, so the schema stays version-controlled and reproducible for
+the whole team. The Firebase / Firestore side of the environment is below.
 
 ### Firebase / Firestore (Melody)
 
@@ -29,14 +35,32 @@ The SDK was used instead of the Firebase console for all reads and writes, becau
 
 ## 2. Design choices: SQL, NoSQL, and JSONB
 
-_Owner: Noah (SQL + JSONB), Melody (NoSQL)._ Cover:
+_Owner: Noah (SQL + JSONB), Melody (NoSQL)._
 
-- Key schema choices (3NF master data; the fixed/floating rate-plan supertype-subtype; the
-  `contract` <-> `site` M:N with the one-active-contract-per-site EXCLUDE; the partitioned
-  `meter_reading` fact). Constraints and indexes and why.
-- Which data lives in which store and why: Postgres (authoritative numeric + relational),
-  Firestore (raw semi-structured AESO payloads), and the JSONB projection of `contract`.
-- Key implementation steps and challenges.
+**Relational schema (PostgreSQL).** Master data is normalised to 3NF. Two supertype/subtype
+hierarchies use class-table inheritance: `rate_plan` → `fixed_rate_plan` / `floating_rate_plan`, and
+`customer` → `residential_customer` / `commercial_customer`, each with disjointness enforced by a
+composite `(id, type)` foreign key, so there are no nullable "pricing or business" columns. A
+`contract` links to its sites through a many-to-many associative table `contract_site`; a GiST
+`EXCLUDE` constraint (`contract_site_no_overlap`) guarantees at most one active contract covers a site
+at any time, which query #9's stored procedure relies on for its rollback path. `NUMERIC` is used for
+every money and volume column (never float). The fact table `meter_reading` is **range-partitioned by
+month** (`reading_ts`), which keeps the ~6.13M-row analytical scans (queries #1, #2, #4, #10) pruned
+to the months they touch.
+
+**Which data lives where.** PostgreSQL is authoritative for everything relational and money-bearing:
+customers, sites, contracts, rate plans, and the interval meter readings. **Firestore** holds the raw
+AESO pool-price payloads (semi-structured, changing shape, written and read whole) as a landing zone,
+see the NoSQL section below. The **JSONB projection** of `contract` (`contract_document`) is a third,
+derived store: a read-optimised document rebuilt from the relational tables, not a separate source of
+truth.
+
+**Steps and challenges (SQL + JSONB).** Each query was written against the real schema and run on the
+700-site seed (outputs in Section 6). Two date-sensitive queries (#3 "no readings in 30 days") use a
+data-relative reference (`max(reading_ts) - 30 days`) rather than `now()`, because the seed's readings
+end 2025-12-31; anchoring to "today" would wrongly flag every contract. The JSONB populate strips null
+pricing keys so a FIXED document carries only `price_per_mwh` and a FLOATING one only its
+adder/floor/cap.
 
 ### NoSQL: why Firestore holds the AESO price payloads (Melody)
 
@@ -74,8 +98,25 @@ Postgres table has this shape.
 
 ## 3. SQL query portfolio
 
-_Owner: Noah._ The 10 queries live in `../Query_Portfolio/`. For each: one line on the business
-question, the technique it demonstrates, and a screenshot or excerpt of its output.
+_Owner: Noah._ The 10 queries live in `../Query_Portfolio/`, each as a `.sql` file with a header
+comment stating its business question. All were run against the 700-site seed; representative outputs
+are in Section 6.
+
+| # | Business question | Technique | Result on the seed |
+|---|---|---|---|
+| 1 | Energy used per month per customer segment | `date_trunc` + `SUM` + `GROUP BY` | 12 months × {RES, SML_COMM}, clear seasonal trend |
+| 2 | The 10 highest-consuming sites in 2025 | ranking: `ORDER BY ... DESC LIMIT 10` (+ `site_id` tiebreaker) | top site ≈ 151.8 MWh |
+| 3 | Active contracts with no meter reading in the last 30 days | anti-join: `NOT EXISTS`, data-relative cutoff | 0 (the active book is fully metered through December) |
+| 4 | Customers above the 90th percentile of total consumption | `percentile_cont(0.9) WITHIN GROUP` | 38 customers above the 181.62 MWh threshold |
+| 5 | Gross margin per site per month | multi-CTE + join to a $50/MWh reference price | see `05_*.sql` / dashboards |
+| 6 | Fixed vs floating price exposure of the active book | conditional aggregation (`FILTER`) | 410 fixed / 290 floating sites; 46.7% of volume floating |
+| 7 | Each site's current active contract and plan (reusable view) | `CREATE VIEW` over the M:N + subtype tables | one row per currently-covered site |
+| 8 | Keep an audit history of contract status changes | `AFTER UPDATE` trigger + audit table | demo logged ACTIVE→CANCELLED |
+| 9 | Sign a contract and its site links atomically | stored procedure + transaction | commit inserts both rows; a taken site hits the `EXCLUDE` and rolls the whole call back |
+| 10 | 7-day rolling average of daily consumption per segment | window frame `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` | smooth rolling series per segment |
+
+Queries #5 and #7 were written earlier (see Section 8); #1–#4, #6, #8–#10 were implemented for this
+phase.
 
 Dashboards and business insights built on queries #5 and #7 (Altesse): see
 [`DASHBOARDS.md`](DASHBOARDS.md), with screenshots in `screenshots/dashboard_*.png`.
@@ -163,14 +204,66 @@ no price value currently exists in both stores; when one does, PostgreSQL wins.
 
 ## 5. Object-oriented / JSONB mapping
 
-_Owner: Noah._ The `contract` class (`../OO_JSONB_Mapping/contract_class.md`), the JSONB table and
-populate script, and the read-inside-JSON query with its output. Advantages of the approach and
-when you would keep the entity fully relational.
+_Owner: Noah._ Files in `../OO_JSONB_Mapping/`.
+
+**The class.** `contract_class.md` models `contract` as an object with a Mermaid class diagram:
+`RatePlan` is a base class with `FixedRatePlan` / `FloatingRatePlan` subclasses (inheritance, mirroring
+the schema's supertype/subtype), and a `Contract` is composed of one `RatePlan` plus a list of covered
+`Site` objects (composition).
+
+**The JSONB table and populate.** `contract_document(contract_id, doc jsonb, built_at)` (dbmate
+migration, GIN index on `doc`) holds one document per contract. `populate_contract_document.sql` builds
+each `doc` from the relational tables with `jsonb_build_object`: the rate plan as a nested object
+(`jsonb_strip_nulls` drops the pricing fields that don't apply to that plan type) and the covered sites
+as a `jsonb_agg` array. It is re-runnable via `ON CONFLICT (contract_id) DO UPDATE`. Running it built
+**603 documents**. Example:
+
+```json
+{ "status": "ACTIVE", "start_date": "2025-01-01", "end_date": null,
+  "contract_number": "C0000001",
+  "rate_plan": { "type": "FLOATING", "plan_name": "Float +8", "rate_plan_id": 4, "adder_per_mwh": 8.00 },
+  "sites": [ { "city": "Calgary", "site_id": 1, "segment_code": "RES" } ] }
+```
+
+**Reading inside the JSON.** `read_inside_json.sql` does two reads: (1) nested-object extraction, pull
+`cap_per_mwh` out of the embedded rate_plan and count the sites with `jsonb_array_length` for floating
+plans that carry a cap; and (2) a containment lookup `doc @> '{"sites":[{"site_id":1}]}'` that is served
+by the GIN index, finding the contract covering a given site. Both return correctly (Section 6).
+
+**Advantages:** the whole contract is one self-describing document, read in a single fetch with no
+joins, API/JSON-ready, and extensible without a migration. **When to stay relational:** when
+referential integrity and business rules must be enforced (the foreign keys and the one-active-
+contract-per-site `EXCLUDE`), and for the analytical joins to `meter_reading`. The relational tables
+stay authoritative; the document is a derived projection.
 
 ## 6. Verification (screenshots / query outputs)
 
 _Owner: all._ Screenshots proving successful execution in PostgreSQL and Firestore, in
 `screenshots/`.
+
+### PostgreSQL (Noah)
+
+All ten queries and the JSONB mapping were run with `psql` against the 700-site seed (2025 readings).
+Representative outputs:
+
+```
+-- #2 top 10 sites (2025): site_id | segment | customer | total_mwh_2025
+   322 | SML_COMM | Customer 000341 | 151.785182   ... (10 rows)
+-- #4 customers above p90: 38 rows; p90 threshold = 181.62 MWh; top customer 514.47 MWh
+-- #6 fixed vs floating exposure:
+   fixed_sites | fixed_mwh | floating_sites | floating_mwh | floating_share_pct
+   410         | 15433.49  | 290            | 13496.68     | 46.7
+-- #3 contracts with no readings in 30 days: 0 rows (the active book is fully metered through December)
+-- #8 trigger: UPDATE contract status -> audit row (contract 1, ACTIVE -> CANCELLED) logged
+-- #9 procedure:
+     commit path  -> contract_rows=1, site_links=1 (both inserted together)
+     rollback path-> ERROR: conflicting key value violates exclusion constraint
+                     "contract_site_no_overlap"; demo_txn_2_contracts = 0 (no orphan)
+-- JSONB: populate built 603 documents; read @> '{"sites":[{"site_id":1}]}' -> contract C0000001
+```
+
+Full per-query output and the dashboards are reproducible with `make load` then running each
+`Query_Portfolio/*.sql`.
 
 ### Firestore (Melody)
 
@@ -215,15 +308,23 @@ _Owner: all (Noah assembles)._ List every team member with specific, task-based 
 
 | Member | Role | Specific contributions this phase |
 |---|---|---|
-| Noah Jobse | Operational DB + queries + JSONB + coordination | _e.g. schema + migrations, the 10-query portfolio, the contract JSONB mapping, report assembly_ |
+| Noah Jobse | Operational DB + queries + JSONB + coordination | Owns the PostgreSQL platform (3NF schema, the two CTI subtype hierarchies, the `contract_site` M:N with the one-active-contract-per-site `EXCLUDE`, the month-partitioned `meter_reading` fact, dbmate migrations, the Docker/`make` workflow); set the design for and delivered the 10-query portfolio (aggregation, ranking, anti-join, percentile + rolling windows, conditional aggregation, the reusable view, the audit trigger, and the atomic sign-contract procedure), each verified on the 700-site seed; built the `contract` OO/JSONB mapping (class diagram, `contract_document` populate = 603 docs, GIN-indexed reads); assembled this report and coordinated the three layers. See the AI-use note (Section 8). |
 | Melody Shih | Firestore datastore lead | Provisioned the Firebase project `chinook-power-g5` and its Firestore database from the terminal with `gcloud`; chose Google sign-in credentials over a service-account key (D17) and updated both Phase 2 READMEs to match; wrote the AESO price-event seed (60 documents with a forecast array, nested `meta` map, and a schema-version-2 `demand` map), the CRUD demonstration, and the two Firestore queries (filter + ordering, aggregate count); seeded the real collection, ran and verified the scripts, and recorded the output; directed and reviewed the Firestore report sections (design, complementarity, authoritative copy, verification); opened PR #36. |
 | Altesse Imena | Dashboards + insights | Built the historical-margin and exposure Grafana dashboards on queries #5 and #7, provisioned as code (data source, dashboards, read-only database login); added the materialized views and `dash_margin_*` functions that reproduce query #5 at any wholesale price in ~10 ms, with tests and CI; wrote the business-insight write-up (`DASHBOARDS.md`) and its recommendations, checked against AESO's published 2024 and 2025 pool prices. |
 
 ## 8. AI-use note
 
-_Owner: all._ Per the repo working agreement: humans hand-wrote the consequential SQL and logic;
-Claude Code scaffolded repo structure, wrote the tests, and reviewed. Note it here for honesty.
+_Owner: all._ The repo working agreement (D10) is that humans hand-write the consequential SQL and
+logic while Claude Code scaffolds, tests, and reviews. Where AI use went beyond that, it is disclosed
+here for honesty.
 
+- Noah (operational DB, SQL queries, JSONB): on the Phase 2 deadline I directed Claude Code to
+  implement the eight remaining queries and the JSONB mapping under my design decisions. I chose the
+  approach for each one (the tie handling, the data-relative reference dates, the percentile method,
+  the exposure metric, the window frame, the document shape, and the two JSON reads); Claude wrote the
+  SQL, ran it against the 700-site seed, and assembled this report. I reviewed every query and its
+  output and am responsible for the content. This went beyond D10, which has the human hand-write the
+  SQL; queries #5 and #7 were written by Claude earlier when I was ill.
 - Altesse (dashboards + insights): Claude Code wrote the dashboard work at my request: the Grafana
   dashboards and provisioning, the dashboard SQL objects, their tests, and the first draft of
   `DASHBOARDS.md`. I set the scope and am responsible for the content.
