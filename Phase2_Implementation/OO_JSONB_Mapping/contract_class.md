@@ -1,20 +1,58 @@
 # `contract` as an object-oriented class
 
-TODO (Noah): show the `contract` entity as a class. Either a UML class diagram (Mermaid
-`classDiagram` works and keeps it in-repo) or a class in a language of your choice (e.g. a Python
-dataclass / Pydantic model).
+The `contract` entity modelled as classes. `RatePlan` is a base class with `FixedRatePlan` and
+`FloatingRatePlan` subclasses (mirrors the fixed/floating supertype-subtype in the schema), and a
+`Contract` is composed of one `RatePlan` plus a list of the `Site` objects it covers.
 
-Must include, per the rubric:
+```mermaid
+classDiagram
+    class Contract {
+        +int contract_id
+        +string contract_number
+        +string status
+        +date start_date
+        +date end_date
+        +int totalCoveredSites()
+    }
+    class RatePlan {
+        +int rate_plan_id
+        +string plan_name
+        +date effective_from
+        +date effective_to
+        +decimal priceFor(mwh)
+    }
+    class FixedRatePlan {
+        +decimal price_per_mwh
+    }
+    class FloatingRatePlan {
+        +decimal adder_per_mwh
+        +decimal floor_per_mwh
+        +decimal cap_per_mwh
+    }
+    class Site {
+        +int site_id
+        +string segment_code
+        +string city
+    }
+    RatePlan <|-- FixedRatePlan
+    RatePlan <|-- FloatingRatePlan
+    Contract "1" *-- "1" RatePlan : on
+    Contract "1" *-- "many" Site : covers
+```
 
-- **Attributes:** contract_number, status, start_date, end_date (+ whatever you keep).
-- **Relationships:** the rate plan it is on, and the sites it covers.
-- **Inheritance:** `RatePlan` as a base with `FixedRatePlan` / `FloatingRatePlan` subclasses
-  (mirrors the fixed/floating supertype-subtype in the schema).
-- **Composition:** a `Contract` holds one `RatePlan` and a list of `Site` (or `ContractSite`
-  period) objects.
+**Inheritance:** `FixedRatePlan` and `FloatingRatePlan` extend `RatePlan`. Fixed carries a single
+`price_per_mwh`; floating carries an `adder_per_mwh` with an optional `floor`/`cap`. `priceFor(mwh)`
+is overridden per subclass.
 
-Then, in the report, say briefly:
+**Composition:** a `Contract` holds exactly one `RatePlan` and a list of covered `Site` objects
+(the `contract_site` coverage periods). This is the shape the JSONB projection serialises:
+the rate plan as a nested object, the sites as an array (see `populate_contract_document.sql`).
 
-- The advantages of this representation (flexibility, reusability, API/JSON compatibility).
-- When you would keep `contract` fully relational instead (referential integrity, the
-  one-active-contract-per-site EXCLUDE constraint, and the aggregate joins to `meter_reading`).
+**Advantages of this representation:** the whole contract is one self-describing document, so it
+is read and shipped in a single fetch (no joins), it is API/JSON-ready, and new optional fields can
+be added without a schema migration.
+
+**When to keep `contract` fully relational:** when referential integrity and business rules must be
+enforced (the foreign keys, and the one-active-contract-per-site `EXCLUDE` constraint), and for the
+analytical joins to `meter_reading` (aggregates over millions of rows). The relational tables stay
+authoritative here; the document is a derived, read-optimised projection.
