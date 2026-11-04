@@ -71,6 +71,17 @@ textarea.field__control { min-height: 96px; resize: vertical; }
 /* ---- 9 Recall countdown chip ---- */
 .recall-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--feedback-recall); color: var(--feedback-recall); font-weight: 600; font-size: 14px; }
 
+/* ---- Recall countdown (A3 feature, GL2 finding F-09): a clear mm:ss window ---- */
+.recall-countdown { display: inline-flex; align-items: baseline; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); border: 2px solid var(--feedback-recall); background: var(--feedback-recall-bg); color: var(--feedback-recall-strong); }
+.recall-countdown__time { font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.recall-countdown__label { font-size: 14px; font-weight: 600; }
+/* expiring soon (last 20s): escalate to the error colour + a slow pulse (not colour alone — the label text also changes) */
+.recall-countdown.is-expiring { border-color: var(--feedback-error); background: var(--feedback-error-bg); color: var(--feedback-error-strong); animation: recall-pulse 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .recall-countdown.is-expiring { animation: none; } }
+@keyframes recall-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* expired: neutral/locked look */
+.recall-countdown.is-expired { border-color: var(--border-control); background: var(--surface-raised); color: var(--text-secondary); }
+
 /* ---- 10 Icon button (always needs aria-label) ---- */
 .icon-btn { font: inherit; background: none; border: 1px solid transparent; border-radius: var(--radius-sm); padding: var(--space-2); cursor: pointer; line-height: 1; }
 .icon-btn:hover { background: var(--surface-raised); }

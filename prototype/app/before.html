@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEFORE — Send curtailment notice — Merit Order</title>
+<link rel="stylesheet" href="styles/tokens.css?v=gl2">
+<link rel="stylesheet" href="styles/base.css?v=gl2">
+<link rel="stylesheet" href="styles/components.css?v=gl2">
+<style>
+  /* hidden must win over the component display rules (.banner sets display:flex) */
+  [hidden] { display: none !important; }
+  /* page-local helpers; tokens/components come from the shared CSS (same vars as Figma) */
+  .records { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+  .records li { border: 1px solid var(--border-control); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
+  .records .muted { color: var(--text-secondary); }
+  #error-list { margin: var(--space-1) 0 0; padding-left: var(--space-4); }
+</style>
+<style id="gl2-before">
+.banner--success, .banner--error, .banner--recall { background: transparent; }
+.banner--success { color: var(--feedback-success); }
+.banner--error   { color: var(--feedback-error); }
+.banner--recall  { color: var(--feedback-recall); }
+.field__control[readonly] { background: var(--surface-page); color: var(--text-primary); }
+body::before { content: "BEFORE — pre-fix snapshot"; display:block; background:#111; color:#fff; text-align:center; padding:6px; font:600 13px system-ui; }
+</style>
+</head>
+<body>
+<main class="frame">
+  <header class="stack" style="gap:8px;">
+    <p class="eyebrow">Merit Order · Desk Operator · live web app</p>
+    <h1 class="t-heading-l">Send curtailment notice</h1>
+    <p class="t-body t-secondary">Connected to the server: the notice is validated and saved in the database. Try sending with the email blank to see the server-side error, then add an email and send again.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="alert-card" aria-label="Alert being escalated">
+      <h2 class="t-heading-m">Alert A-4821</h2>
+      <p class="t-body"><strong>Northside Logistics Ltd</strong></p>
+      <p class="t-body t-secondary">Site S-203 · 2500 11 St SE, Calgary</p>
+      <p class="t-body">Exposure: <strong>$4,180</strong> this hour</p>
+      <section aria-labelledby="records-title">
+        <h3 id="records-title" class="t-label" style="margin:16px 0 0;">Saved to the database</h3>
+        <ul class="records" id="records"><li class="muted t-body">Loading…</li></ul>
+      </section>
+    </aside>
+
+    <form class="panel" id="notice-form" novalidate aria-labelledby="form-title">
+      <h2 id="form-title" class="t-heading-m" style="margin-bottom:16px;">Notice details</h2>
+
+      <div class="banner banner--error" id="error-summary" role="alert" tabindex="-1" hidden style="margin-bottom:16px;">
+        <span class="banner__icon" aria-hidden="true">!</span>
+        <div><p class="t-body"><strong>There is a problem</strong></p><ul id="error-list"></ul></div>
+      </div>
+
+      <div id="success" hidden style="margin-bottom:16px;">
+        <div class="banner banner--success" role="status">
+          <span class="banner__icon" aria-hidden="true">✓</span>
+          <p class="t-body"><strong>Sent:</strong> <span id="success-msg"></span></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="site">Recipient site</label>
+        <input class="field__control" id="site" name="site" value="S-203 · Northside Logistics Ltd" readonly>
+      </div>
+      <div class="field">
+        <label class="field__label" for="business">Business</label>
+        <input class="field__control" id="business" name="business" value="Northside Logistics Ltd" readonly>
+      </div>
+      <div class="field" id="field-email">
+        <label class="field__label" for="email">Contact email <span class="required">Required</span></label>
+        <input class="field__control" id="email" name="email" type="email" value="" aria-describedby="email-err">
+        <p class="field__error" id="email-err"><span aria-hidden="true">⚠</span> <span class="msg"></span></p>
+      </div>
+      <div class="field" id="field-reason">
+        <label class="field__label" for="reason">Reason for curtailment <span class="required">Required</span></label>
+        <textarea class="field__control" id="reason" name="reason" aria-describedby="reason-err">Demand exceeded the agreed site limit. Reduce load to the contracted level during the curtailment window.</textarea>
+        <p class="field__error" id="reason-err"><span aria-hidden="true">⚠</span> <span class="msg"></span></p>
+      </div>
+      <div class="field" id="field-window">
+        <label class="field__label" for="window">Curtailment window <span class="required">Required</span></label>
+        <input class="field__control" id="window" name="window" type="datetime-local" value="2026-10-09T18:30" aria-describedby="window-err">
+        <p class="field__error" id="window-err"><span aria-hidden="true">⚠</span> <span class="msg"></span></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--primary" id="send" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn__label">Review and send</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+  const form = document.getElementById("notice-form");
+  const sendBtn = document.getElementById("send");
+  const summary = document.getElementById("error-summary");
+  const errorList = document.getElementById("error-list");
+  const success = document.getElementById("success");
+  const fields = ["site", "business", "email", "reason", "window"];
+
+  function clearErrors() {
+    summary.hidden = true;
+    errorList.innerHTML = "";
+    for (const f of fields) {
+      const wrap = document.getElementById("field-" + f);
+      if (wrap) wrap.classList.remove("is-error");
+      const input = document.getElementById(f);
+      if (input) input.removeAttribute("aria-invalid");
+      const msg = document.querySelector("#" + f + "-err .msg");
+      if (msg) msg.textContent = "";
+    }
+  }
+
+  function showErrors(errors) {
+    for (const [field, message] of Object.entries(errors)) {
+      const wrap = document.getElementById("field-" + field);
+      const input = document.getElementById(field);
+      const msg = document.querySelector("#" + field + "-err .msg");
+      if (wrap) wrap.classList.add("is-error");
+      if (input) input.setAttribute("aria-invalid", "true");
+      if (msg) msg.textContent = message;
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "#" + field;
+      a.textContent = message;
+      li.appendChild(a);
+      errorList.appendChild(li);
+    }
+    summary.hidden = false;
+    summary.focus();
+  }
+
+  async function loadRecords() {
+    const list = document.getElementById("records");
+    try {
+      const res = await fetch("/api/notices");
+      const data = await res.json();
+      if (!data.notices.length) { list.innerHTML = '<li class="muted t-body">No notices sent yet.</li>'; return; }
+      list.textContent = "";
+      for (const n of data.notices) {
+        // Build with textContent so stored values can never inject markup (no innerHTML).
+        const li = document.createElement("li");
+        const line = document.createElement("span");
+        line.className = "t-body";
+        const strong = document.createElement("strong");
+        strong.textContent = n.record;
+        line.append(strong, " · " + n.business);
+        const meta = document.createElement("span");
+        meta.className = "muted t-label";
+        meta.textContent = n.created_at + " UTC";
+        li.append(line, document.createElement("br"), meta);
+        list.appendChild(li);
+      }
+    } catch (e) {
+      list.innerHTML = '<li class="muted t-body">Could not load records.</li>';
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearErrors();
+    success.hidden = true;
+    sendBtn.classList.add("is-loading");
+    sendBtn.setAttribute("aria-busy", "true");
+    sendBtn.disabled = true;
+
+    const payload = {};
+    for (const f of fields) payload[f] = (document.getElementById(f).value || "");
+
+    try {
+      const res = await fetch("/api/notices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("success-msg").textContent =
+          "Curtailment notice sent to Northside Logistics Ltd. Record " + data.record + ".";
+        success.hidden = false;
+        success.querySelector(".banner").focus?.();
+        loadRecords();
+      } else {
+        showErrors(data.errors || { _: "Could not send." });
+      }
+    } catch (err) {
+      showErrors({ _: "Network error. Check the connection and retry." });
+    } finally {
+      sendBtn.classList.remove("is-loading");
+      sendBtn.removeAttribute("aria-busy");
+      sendBtn.disabled = false;
+    }
+  });
+
+  loadRecords();
+</script>
+</body>
+</html>
