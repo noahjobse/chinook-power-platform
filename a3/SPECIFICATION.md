@@ -1,7 +1,12 @@
 # Assignment 3 — Feature and Vertical-Slice Specification
 
+> **SUPERSEDED — NOT the submitted A3.** The team submitted the feature built on **F-06** (empty
+> required fields reading as pre-filled, the open severity-3 finding), authored by Altesse Imena as a
+> Figma build + Word spec. This F-09 recall-countdown document was an earlier direction and was **not
+> submitted**. It is kept only for history. The real submission lives in Altesse's `.fig` + Word spec.
+
 **Team Merit Order (DSGN-4000 Project 5)** · Noah Jobse, Melody Shih, Altesse Imena, Nathan Woyessa
-**Feature:** Recall-window countdown on the Sent screen (from GL2 finding **F-09**)
+**Feature (this draft, superseded):** Recall-window countdown on the Sent screen (from GL2 finding **F-09**)
 
 > Ownership (hybrid split): **Noah** — §1, §2, §5, §8, §9, §10, §11, §12. **Nathan** — §4, runs the §9/§10 retest. **Melody** — §6. **Altesse** — §3, §7. Each member writes their own Individual Decision Record. Noah backfills anything not delivered.
 > Sections marked **[OWNER — TO DRAFT]** are stubs with a brief; the owner fills them.
