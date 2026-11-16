@@ -1,38 +1,50 @@
-# Phase 3 Design Plan — Chinook Power (owner: Noah)
-
-*1-2 pages. Decisions are locked (below); write the prose + the "why we rejected" arguments.*
+# Phase 3 Design Plan — Chinook Power
 
 ## The slice we extend
 Customer **support tickets** for Chinook Power: billing, outage and meter issues raised by our
-existing customers. New entity `ticket`, linked by `customer_id` (and, per type, `site_id` /
-`meter_id`) to the Phase 2 tables.
+existing customers. A new `ticket` entity links by `customer_id` (and, per type, `site_id` /
+`meter_id`) to the Phase 2 tables. It is the right slice for this phase because it has all three
+shapes at once: a real is-a hierarchy (ticket kinds), attributes that vary per ticket (channel,
+tags, a conversation log), and a free-text body people search by meaning.
 
-## 1. Class hierarchy + mapping strategy
-- Hierarchy: `ticket` (superclass) → `BILLING` / `OUTAGE` / `METER` (subclasses), each with its
-  own attributes (billing: disputed_amount, invoice_ref; outage: affected_site, cause; meter:
-  meter_id, reading_issue).
-- Strategy chosen: **single-table inheritance** — one `ticket` table, a `ticket_type`
-  discriminator, nullable subtype columns, CHECK constraints per type.
-- TODO: **why single-table**, and why we rejected the other two:
-  - *rejected class-table (CTI):* the subtypes share almost every column (body, embedding,
-    details, status, timestamps); splitting a handful of fields into child tables adds joins to
-    every Part D query for little integrity gain. (Phase 2 used CTI where subtypes genuinely
-    differed — rate_plan price vs adder/floor/cap — so the trade-off was different there.)
-  - *rejected concrete-table:* duplicates body/embedding/details across three tables and blocks a
-    single query across the whole hierarchy (which Parts C and D need).
+## 1. Class hierarchy and mapping strategy
+- **Hierarchy:** `ticket` (superclass) → `BILLING` / `OUTAGE` / `METER` (subclasses). Each subtype
+  has its own attributes: billing (`disputed_amount`, `invoice_ref`), outage (`affected_site_id`,
+  `outage_cause`), meter (`meter_id`, `reading_issue`). Shared by all: customer, status, subject,
+  body, details, timestamps, embedding.
+- **Chosen mapping: single-table inheritance** — one `ticket` table, a `ticket_type` discriminator,
+  the subtype columns nullable, and CHECK constraints that make each subtype own exactly its own
+  columns (`ticket_billing_required`, `ticket_outage_fields`, etc.).
+- **Why, and why not the other two:**
+  - *Rejected class-table (CTI):* the subtypes share almost every column (body, embedding, details,
+    status, timestamps) and differ in only two fields each. CTI would move those two fields into
+    child tables and force a join on every Part C/D query that already has to read the embedding
+    and the JSONB from the base row. The integrity CTI buys is recovered here with CHECK
+    constraints. (Phase 2 used CTI for `rate_plan` because there the subtypes differ in their
+    *core* attributes — a fixed price vs an adder/floor/cap — so the trade-off went the other way.)
+  - *Rejected concrete-table:* one table per subtype duplicates the body/embedding/details columns
+    three times and makes "search every ticket by meaning" (Parts C and D) impossible without a
+    UNION across tables. It loses the single polymorphic surface the phase is built on.
 
 ## 2. JSONB vs relational
-- JSONB: `ticket.details` = `{channel, theme, tags[], interactions:[{seq,by,channel,at}]}`.
-  TODO: why these vary per ticket and don't fit fixed columns (the interactions array is
-  unbounded and per-ticket; tags are open-ended), while customer/site/meter/type/status/amounts
-  stay **relational** because we filter, join and constrain on them.
+- **JSONB (`ticket.details`):** `{channel, theme, tags[], interactions:[{seq,by,channel,at}]}`.
+  These vary per ticket and do not fit fixed columns: `interactions` is an unbounded, per-ticket
+  array of sub-objects, and `tags` is an open set. Modelling them relationally would mean an extra
+  child table and a join for data we mostly read as a whole document.
+- **Relational (stays columns):** customer/site/meter foreign keys, `ticket_type`, `status`,
+  `disputed_amount` and the timestamps — because we filter, join, constrain and index on them, and
+  they have fixed shape. Money and identity do not belong in a document.
 
 ## 3. What we embed, model, distance, index
-- Embed: `ticket.body`. Model: **all-MiniLM-L6-v2 (384-dim)**, free/open. Distance: **cosine**
-  (`<=>`), vectors normalized. Index: **HNSW** (`vector_cosine_ops`).
-- TODO: one line on why cosine + HNSW (approximate NN, fast top-k at our row count).
+- **Embed:** `ticket.body` (the customer's words). **Model:** all-MiniLM-L6-v2, **384 dimensions**,
+  free and open, run locally via `sentence-transformers`. **Distance:** cosine (`<=>`), vectors
+  L2-normalized. **Index:** HNSW (`vector_cosine_ops`).
+- **Why cosine + HNSW:** sentence-embedding similarity is direction, not magnitude, so cosine is the
+  right measure; HNSW gives fast approximate nearest-neighbour top-k, which is what every search in
+  Part C does.
 
-## 4. Authoritative copy of each piece of data
-- TODO: relational columns are authoritative for identity/money/links; `details` JSONB is
-  authoritative for the varying metadata; `embedding` is **derived** from `body` (re-generatable,
-  never the source of truth).
+## 4. Where the authoritative copy of each piece of data lives
+- Relational columns are authoritative for identity, money and the foreign-key links.
+- `details` (JSONB) is authoritative for the varying metadata and the interaction log.
+- `embedding` is **derived** from `body` and is never a source of truth: it is regenerated by
+  `Embeddings/make_embeddings.py` from the text, so if the model changes we rebuild it.
