@@ -152,7 +152,13 @@ def make_ticket(rng: random.Random, customers, sites, meters) -> dict:
     body = rng.choice(THEMES[ttype][theme]).format(
         month=rng.choice(MONTHS), inv=f"INV-{rng.randint(10000, 99999)}"
     )
-    cid = rng.choice(customers)
+    # pick a customer that can satisfy the subtype's FK (OUTAGE needs a site, METER a meter)
+    if ttype == "OUTAGE":
+        cid = rng.choice(list(sites))
+    elif ttype == "METER":
+        cid = rng.choice(list(meters))
+    else:
+        cid = rng.choice(customers)
     opened = dt.datetime(2026, 1, 1) + dt.timedelta(days=rng.randint(0, 300), hours=rng.randint(0, 23))
     status = rng.choices(STATUSES, weights=(0.3, 0.2, 0.5), k=1)[0]
     resolved = (opened + dt.timedelta(days=rng.randint(1, 10))) if status == "RESOLVED" else None

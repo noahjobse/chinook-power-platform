@@ -3,3 +3,5 @@ tickets.csv
 __pycache__/
 .venv/
 *.pyc
+embeddings.csv
+SQL_Scripts/03_load_embeddings.sql
