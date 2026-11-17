@@ -52,4 +52,4 @@ jobs:
         run: pip install -r db/requirements.txt
 
       - name: Run tests
-        run: pytest db/tests grafana/tests -v
+        run: pytest db/tests grafana/tests Phase3_OO_JSONB_Vector/tests -v
