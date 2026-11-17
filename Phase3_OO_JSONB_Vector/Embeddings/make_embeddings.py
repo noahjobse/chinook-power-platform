@@ -7,7 +7,7 @@ model all-MiniLM-L6-v2 (384 dimensions), and writes:
   - ``03_load_embeddings.sql``: loads embeddings.csv into a temp table and fills
                                 ``ticket.embedding`` by load order (row_number over ticket_id),
                                 then creates + fills ``search_phrase`` (pre-embedded query
-                                phrases for Part C precision@5 and the Part D query).
+                                phrases for the Part C searches and the Part D query).
 
 Model: sentence-transformers all-MiniLM-L6-v2, 384-dim, embeddings L2-normalized so cosine
 distance (<=>) is well defined. This is the free default the brief names.
@@ -25,13 +25,20 @@ import argparse
 import csv
 import os
 
-# Pre-embedded query phrases: the five Part C searches + the Part D phrase (storm_outage).
+# Pre-embedded query phrases (search_phrase table).
+#   c1-c5   : the five Part C searches, phrased the way a support agent would type them. They are
+#             deliberately NOT copied from generate_tickets.py's phrase banks, so precision@5
+#             measures matching by meaning rather than by shared wording.
+#   c_invoice: the vector half of the Part C hybrid search (an exact invoice number matters).
+#   storm_outage: the Part D phrase used by 06_combined_query.sql.
 SEARCH_PHRASES = {
-    "disputed_high_bill": "disputed high winter bill that is far too expensive",
+    "c1_expensive_winter_bill": "customer disputing an unusually expensive winter electricity bill",
+    "c2_storm_lines_down": "no electricity since the storm brought the lines down",
+    "c3_estimated_no_reading": "we keep getting estimated bills because nobody comes to read the meter",
+    "c4_autopay_penalty": "penalty charged after the automatic bank payment did not go through",
+    "c5_fixed_vs_floating": "how do I find out whether I am paying a fixed or a floating price",
+    "c_invoice": "what is going on with invoice INV-57537",
     "storm_outage": "storm knocked out our power and the line is down",
-    "meter_never_read": "the meter was never read and the bill is just an estimate",
-    "autopay_late_fee": "automatic payment failed and I was charged a late fee",
-    "smart_meter_install": "request a smart meter installation at my site",
 }
 
 
@@ -55,6 +62,12 @@ def main() -> None:
     print(f"embedding {len(bodies)} ticket bodies with {args.model} ...")
 
     model = SentenceTransformer(args.model)
+    # Text past the model's input limit is cut off silently; count how many bodies that affects.
+    limit = model.max_seq_length
+    n_tokens = [len(ids) for ids in model.tokenizer(bodies, add_special_tokens=True)["input_ids"]]
+    over = sum(n > limit for n in n_tokens)
+    print(f"tokens per body: max {max(n_tokens)}, mean {sum(n_tokens) / len(n_tokens):.1f}; "
+          f"{over} of {len(bodies)} exceed the {limit}-token limit and would be truncated")
     vecs = model.encode(bodies, normalize_embeddings=True, show_progress_bar=True)
     assert len(vecs[0]) == 384, f"expected 384 dims, got {len(vecs[0])}"
 

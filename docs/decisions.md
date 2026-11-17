@@ -153,3 +153,25 @@ _Rejected:_ running #5 per panel (~30 s dashboard); a `wholesale_price`-specific
 Grafana as the `chinook` owner login (dashboards could write); Alberta local hours (shows the
 generator's UTC artifact as a 02:00-12:00 workday). _Revisit:_ once the hourly pool price is ingested,
 the price must join per hour, so the aggregate must keep the hour (or use the price table directly).
+
+**D19 — Phase 3 Part C: varied ticket text, agent-worded searches, IDF-weighted hybrid** · 2026-11-17
+Three calls behind the vector-search evaluation (`Phase3_OO_JSONB_Vector/SQL_Scripts/05_vector_queries.sql`,
+results in `Query_Results/part_c_evaluation.md`). (1) **Corpus:** the ticket generator composed each
+body from ~36 fixed sentences, giving 113 distinct bodies in 2,500 rows, so every top-5 was one
+sentence repeated and precision@5 could not fail. Bodies are now composed (optional opener + one of
+4-6 phrasings of the issue + optional detail + optional closer), giving 2,012 distinct bodies.
+Invoice numbers in the text now equal `invoice_ref`, and `outage_cause` / `reading_issue` follow the
+ticket's theme (a storm ticket is a STORM outage), so text and structured fields agree. (2) **Searches:**
+the five Part C phrases are worded as a support agent would type them, not copied from the
+generator's sentences (the earlier phrases scored distance 0.026 against their own template). (3)
+**Hybrid:** full-text terms are weighted by IDF (`ts_stat`), because `ts_rank` has none and counts a
+unique invoice number the same as "invoice"; scores are fused as 0.5 x cosine similarity + 0.5 x
+normalized full-text score. Query vectors are passed as scalar subqueries so the planner can use
+HNSW. Database for Phase 3: PostgreSQL 18.7 + pgvector 0.8.7 (`pgvector/pgvector:0.8.7-pg18`), as the
+brief asks for PostgreSQL 18. _Why:_ an evaluation that cannot fail measures nothing; exact
+identifiers are where embeddings are weakest, so the hybrid has to reward rare exact matches.
+_Rejected:_ keeping the template corpus and reporting a trivial 1.00; Reciprocal Rank Fusion (ignores
+score size, so a single exact match lost to many partial matches: the invoice ticket fell out of the
+top 5); `ts_rank` alone (no IDF); `CROSS JOIN search_phrase` (hides the vector from the planner, so
+no index). _Accepted:_ duplicates of common short complaints stay (realistic), and ties among identical
+texts come back in arbitrary order.
