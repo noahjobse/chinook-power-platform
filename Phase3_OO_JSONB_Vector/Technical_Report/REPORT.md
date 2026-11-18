@@ -216,5 +216,5 @@ the model matched it by meaning.
 
 - **Noah:** the team made the design decisions. Claude (Claude Code) wrote the ticket generator, the
   embeddings script and the SQL to those decisions. All of it was reviewed and run by the team.
-- **Altesse:** _to be completed by Altesse._
+- **Altesse:** I reworked the ticket generator and wrote the Part C evaluation (the five searches with precision@5, the vector + filter query, the IDF-weighted hybrid comparison and the with/without-index test) and `rerun_part_c.sh`. Claude (Claude Code) helped write and refine the SQL and the script; I reviewed, ran and verified all of it.
 - **Melody:** I wrote the Part B SQL, the Part A demo script, the Part B notes, and both diagrams with Claude's help. Claude set up the local PostgreSQL used to record Parts A, B and D. I reviewed the queries, the results and the report.
