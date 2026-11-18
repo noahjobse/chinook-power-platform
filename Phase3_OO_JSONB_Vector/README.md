@@ -20,8 +20,8 @@ exercises all three structures in one place:
 | `Design_Plan/` | The 1-2 page design plan (hierarchy + mapping choice, JSONB vs relational, embedding model, authoritative data). |
 | `Diagrams/` | UML class diagram (Part A) + data-pipeline diagram. |
 | `SQL_Scripts/` | `01` schema/hierarchy, `02` load tickets, `03` load embeddings, `04` JSONB (Part B), `05` vector (Part C), `06` combined (Part D). |
-| `Embeddings/` | `generate_tickets.py`, `make_embeddings.py`, `requirements.txt`. |
-| `Query_Results/` | Query outputs / screenshots, and the precision@5 evaluation table. |
+| `Embeddings/` | `generate_tickets.py`, `make_embeddings.py`, `requirements.txt`, and `rerun_part_c.sh` (regenerate + re-embed + rerun the Part C evaluation). |
+| `Query_Results/` | Query outputs / screenshots; `part_c_evaluation.md` has the precision@5 table and the Part C findings. |
 | `Technical_Report/` | The 3-5 page technical report. |
 
 ## Setup and run order
@@ -30,7 +30,7 @@ Local Docker Postgres with pgvector (same pattern as CA3):
 
 ```bash
 docker run -d --name chinook-pg -e POSTGRES_PASSWORD=chinook -e POSTGRES_USER=chinook \
-  -e POSTGRES_DB=chinook -p 5432:5432 pgvector/pgvector:pg17
+  -e POSTGRES_DB=chinook -p 5432:5432 pgvector/pgvector:0.8.7-pg18   # PostgreSQL 18 + pgvector 0.8.7
 export DATABASE_URL=postgresql://chinook:chinook@localhost:5432/chinook
 
 # 1. Phase 2 base data must exist first (customers, sites, meters):
@@ -43,8 +43,18 @@ psql "$DATABASE_URL" -f Phase3_OO_JSONB_Vector/SQL_Scripts/02_load_tickets.sql
 pip install -r Phase3_OO_JSONB_Vector/Embeddings/requirements.txt
 python Phase3_OO_JSONB_Vector/Embeddings/make_embeddings.py --in tickets.csv
 psql "$DATABASE_URL" -f Phase3_OO_JSONB_Vector/SQL_Scripts/03_load_embeddings.sql
-# then 04 / 05 / 06 for the Part B / C / D queries.
+# then 04 / 05 / 06 for the Part B / C / D queries, e.g. Part C:
+psql "$DATABASE_URL" -f Phase3_OO_JSONB_Vector/SQL_Scripts/05_vector_queries.sql \
+  > Phase3_OO_JSONB_Vector/Query_Results/05_vector_queries_output.txt
 ```
+
+(If port 5432 is taken by another local PostgreSQL, map a different host port, e.g. `-p 5434:5432`,
+and use it in `DATABASE_URL`.) `02` and `03` read `tickets.csv` / `embeddings.csv` from the current
+directory, so run them from the folder where those files were written.
+
+**One-step rerun (bonus):** `Embeddings/rerun_part_c.sh --regenerate` rebuilds the ticket table,
+regenerates the tickets, re-embeds them, loads the vectors and reruns the Part C evaluation into
+`Query_Results/` (needs `DATABASE_URL`; omit `--regenerate` to re-embed the existing `tickets.csv`).
 
 Enable pgvector: the `pgvector/pgvector` image has it; `01_ticket_hierarchy.sql` runs
 `CREATE EXTENSION IF NOT EXISTS vector;`.
@@ -53,13 +63,23 @@ Enable pgvector: the `pgvector/pgvector` image has it; `01_ticket_hierarchy.sql`
 
 - Model: **all-MiniLM-L6-v2**, version per `sentence-transformers` in `requirements.txt`, **384**
   dimensions, embeddings L2-normalized (cosine `<=>`).
-- Regenerate: `python make_embeddings.py --in tickets.csv` rewrites `03_load_embeddings.sql`.
+- Regenerate: `python make_embeddings.py --in tickets.csv` writes `embeddings.csv` and rewrites
+  `03_load_embeddings.sql` (both git-ignored, regenerated from the tickets). It also reports how many
+  bodies exceed the model's 256-token input limit (none do: the longest is 58 tokens).
+- Query phrases for Part C/D are embedded with the same model into the `search_phrase` table. The five
+  Part C searches are worded as a support agent would type them, not copied from the generator's
+  phrase banks, so precision@5 tests meaning rather than shared words.
 
 ## Text dataset — source, licence, size
 
 - **AI-generated** synthetic support tickets (≥2,000 rows) produced by `generate_tickets.py` from
   themed phrase banks, linked to the Phase 2 customers/sites/meters. Licence: team-owned (our own
   generated text). Generation method + tool disclosed here and in the report.
+- **Size and quality (2,500 tickets, seed 42):** 0 empty bodies; 57–229 characters (mean 126); 0
+  rows over the model's input limit; 2,012 distinct bodies (488 rows repeat a common complaint word
+  for word, at most 9 copies, kept as realistic). Each body is composed from an optional opener, one
+  of several phrasings of the issue, an optional detail and an optional closing line. Full review:
+  `Query_Results/part_c_evaluation.md`.
 
 ## Credentials
 
