@@ -175,3 +175,21 @@ score size, so a single exact match lost to many partial matches: the invoice ti
 top 5); `ts_rank` alone (no IDF); `CROSS JOIN search_phrase` (hides the vector from the planner, so
 no index). _Accepted:_ duplicates of common short complaints stay (realistic), and ties among identical
 texts come back in arbitrary order.
+**D20 — Phase 3 Part B: CHECK via jsonpath, default GIN class kept, mutating demos rolled back** · 2026-11-18
+Calls behind `Phase3_OO_JSONB_Vector/SQL_Scripts/04_jsonb_queries.sql` (findings in
+`Query_Results/part_b_jsonb_notes.md`). (1) **Validation:** `ticket_details_valid` checks the shape
+(object; `channel` in four values; `tags` array; non-empty `interactions` array) and uses
+`jsonb_path_exists` to check *every* interaction has a numeric `seq` and `by` of customer/agent, since a
+CHECK can't loop or subquery and jsonpath is immutable. `theme` is left unchecked (generator detail).
+(2) **GIN class:** keep the default `jsonb_ops`. Measured: `jsonb_path_ops` is smaller (320 vs 512 kB)
+and exact for `@>` (0 vs 186 rechecked rows, ~2x faster), but it can't serve the key-existence
+operators (`?`, `?|`, `?&`). (3) **Reruns:** the `jsonb_set` update (and the Part A demo writes in
+`01a_hierarchy_demo.sql`) run in a transaction that is rolled back, so the scripts are rerunnable and
+the data Parts C/D evaluate never changes. (4) **Evidence run:** Parts A, B and D were recorded on a
+local PostgreSQL 18.4 without pgvector (`real[]` of the same size standing in for `vector(384)`, and an
+exact SQL cosine for Part D, checked against Part C's published distances); headers in each output
+file say so. _Why:_ Part B must show the plan at realistic table size; with the embedding column empty
+the planner picked a seq scan, with it filled it picked GIN. _Rejected:_ forcing the index with
+`enable_seqscan = off` as the only evidence (shows nothing about the planner's own choice); leaving the
+update committed (changes the shared dataset). _Revisit:_ switch to `jsonb_path_ops` if no query ever
+uses `?`; rerun 04/06 on the pgvector database before the next phase.
