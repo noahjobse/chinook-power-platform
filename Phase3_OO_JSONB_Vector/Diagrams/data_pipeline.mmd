@@ -1,0 +1,48 @@
+---
+title: Chinook Power Phase 3 - how ticket text becomes searchable
+---
+flowchart TB
+    subgraph SRC["1. Source (team laptop, Python)"]
+        P2[("Phase 2 tables<br/>customer, site, meter")]
+        GEN["generate_tickets.py<br/>seed 42, themed phrase banks<br/>2,500 tickets"]
+        P2 -- "real customer / site / meter ids" --> GEN
+    end
+
+    CSV[/"tickets.csv<br/>relational fields + body text<br/>+ details as a JSON string"/]
+    GEN --> CSV
+
+    subgraph CLEAN["2. Review and cleaning"]
+        REV["Text review: 0 empty bodies,<br/>57-229 characters, 2,012 distinct,<br/>longest 58 tokens, 0 truncated"]
+    end
+    CSV --> REV
+
+    subgraph PG["PostgreSQL 18 + pgvector 0.8.7 (Docker)"]
+        LOAD["02_load_tickets.sql<br/>\copy into ticket"]
+        T[("ticket table<br/>relational columns: type, status,<br/>customer, subtype fields")]
+        J[("ticket.details JSONB<br/>channel, theme, tags,<br/>interactions array")]
+        CHK{{"CHECK ticket_details_valid"}}
+        GIN[["GIN index<br/>idx_ticket_details_gin"]]
+        EMB[("ticket.embedding<br/>vector(384)")]
+        HNSW[["HNSW index, cosine<br/>idx_ticket_embedding_hnsw"]]
+        SP[("search_phrase<br/>pre-embedded query phrases")]
+        Q["Queries<br/>04 JSONB, 05 vector, 06 combined"]
+    end
+
+    REV --> LOAD
+    LOAD --> T
+    LOAD -- "JSONB enters here" --> J
+    J --> CHK
+    J --> GIN
+
+    subgraph MODEL["3. Embedding model (team laptop, CPU, local)"]
+        ME["make_embeddings.py<br/>all-MiniLM-L6-v2, sentence-transformers<br/>384 dims, L2-normalized"]
+    end
+    REV -- "body text" --> ME
+    ME -- "embeddings.csv +<br/>03_load_embeddings.sql" --> EMB
+    ME -- "query phrases,<br/>same model" --> SP
+    EMB --> HNSW
+
+    T --> Q
+    GIN --> Q
+    HNSW --> Q
+    SP --> Q
