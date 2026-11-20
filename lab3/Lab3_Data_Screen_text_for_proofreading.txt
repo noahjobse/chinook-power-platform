@@ -1,0 +1,155 @@
+DSGN 4000 Lab 3, Data Screen: all text on the page, for proofreading
+Product: Merit Order, "Exposure alerts" screen for a desk operator.
+
+HOW TO READ THIS
+Each section is one frame on the Figma page "Data Screen". For each frame you get the banner or message text (what the screen says), then its Note (what happened, what you can do next). Please check three things:
+1. Spelling, grammar and clarity.
+2. Every state note says what happened AND what the user can do next.
+3. The AI-use note at the end is accurate about what each of us did.
+Send corrections back as "Frame name: old text -> new text" and Noah will apply them.
+
+TEXT THAT REPEATS ON MOST FRAMES
+Page header: "Merit Order, Desk Operator". Title: "Exposure alerts". Subtitle: "Sites that went over their agreed demand limit. Close an alert when the site is back under its limit."
+Chart question (written above the bars): "Which sites went furthest over their demand limit in the last 7 days?"
+Chart caption: "Peak megawatts (MW) over the agreed limit, top 6 sites. Updated 10:42 AM."
+Beside the chart: "Same data as a table" (columns: Site, Peak over limit, Notice).
+Table columns: Alert, Site, Customer, Over limit, Status, Opened, Notice.
+Status words: "Over limit" (with a warning triangle), "Back under limit" (with a tick).
+
+=== STATES (01 to 11) ===
+
+STATE 01, LOADING
+Chart caption: "Loading the last 7 days..." and "Loading chart..."
+Count line: "Loading alerts..."
+Note, what happened: The alerts are being fetched. Grey placeholders hold the table and chart layout so nothing jumps when the data arrives.
+Note, what you can do next: Wait a moment, usually under 3 seconds. You can already type in search; results update when the data lands. After 10 seconds an error message with a Try again button appears.
+
+STATE 02, EMPTY
+Chart message: "No data to chart yet. The chart appears after the first alert."
+Message: "No exposure alerts yet". "Alerts appear here when a site goes over its agreed demand limit. No site has gone over its limit so far."
+Button: "See how alerts work"
+Note, what happened: No site in this region has ever gone over its demand limit, so there is nothing to list or chart yet.
+Note, what you can do next: Nothing is required. If you expected alerts, check the demand-limit settings, or read how alerts work.
+
+STATE 03, FILTERED TO NOTHING
+Filter chips: Status: Open; Region: Calgary; Over limit 0.5 MW or more changed to 10 MW or more. Count: "Showing 0 of 38 alerts, 3 filters on"
+Chart message: "Nothing to chart: no sites match the current filters."
+Message: "No alerts match these filters". "38 alerts exist without filters. Try a smaller over-limit value or a different region."
+Buttons: "Clear all filters", "Change filters"
+Note, what happened: Alerts exist, but none match the 3 active filters (open, Calgary, 10 MW or more over limit).
+Note, what you can do next: Press Clear all filters, remove one chip with its x, or loosen the over-limit value. The count above always shows the total that exists.
+
+STATE 04, ONE ITEM
+Chart caption: "Peak megawatts (MW) over the agreed limit, 1 site. Updated 10:42 AM." Count: "Showing 1 of 1 alert, 2 filters on"
+Note, what happened: Only one alert matches. The chart shows a single bar and any bulk button reads "Close 1 alert", not "Close 1 alerts".
+Note, what you can do next: Open the alert, close it, or remove a filter to see more alerts.
+
+STATE 05, TYPICAL (MANY RECORDS)
+AI banner: "Suggestion: close 6 alerts". "These 6 sites are back under their demand limit and have stayed under it for 72 hours or more. Rule: under limit for 72 h or more, no notice waiting. Confidence: High, 6 of 6 rows match. Nothing changes until you accept."
+Buttons: "Close 6", "Review the 6 rows", "Dismiss", link "Turn off suggestions"
+Count: "Showing 10 of 38 alerts, 3 filters on"
+Note, what happened: The list has 38 alerts with 3 filters on. 10 are shown. The 6 purple-tinted rows are the rows the AI suggestion is about.
+Note, what you can do next: Sort by clicking a column, filter with the chips, select rows to act on several at once, or review the AI suggestion above.
+
+STATE 06, TOO MANY
+Banner: "Too many alerts to browse". "There are 12,480 open alerts, so only the first 50 are loaded. Narrow the list with a filter or search to find a specific site."
+Buttons: "Add a filter", "Export all 12,480 (CSV)"
+Chart caption: "...top 6 of 412 sites." Count: "Showing the first 50 of 12,480 alerts, 1 filter on"
+Table footer: "Page 1 of 250, 50 per page. "Select all" selects only the 50 on this page." Link: "Next 50"
+Note, what happened: There are 12,480 open alerts. Loading all of them would be slow and nobody can scan that many rows, so only the first 50 load.
+Note, what you can do next: Add a filter or search, go to the next 50, or export all alerts as CSV. "Select all" only selects the 50 on this page.
+
+STATE 07, OUT OF DATE
+Header: "Last updated 10:28 AM (14 min ago)"
+Banner: "This data is 14 minutes old". "Live updates stopped when the connection dropped, so alerts may have changed since 10:28 AM. Close and Send notice are paused until the data is fresh."
+Buttons: "Refresh now", "Keep reading the old data"
+Count: "...data from 10:28 AM, bulk actions paused"
+Note, what happened: The connection dropped 14 minutes ago, so the numbers on screen may no longer match the real alerts.
+Note, what you can do next: Press Refresh now. You can keep reading the old data, but Close and Send notice stay paused until it is fresh, so nobody acts on out-of-date numbers.
+
+STATE 08, PARTLY LOADED
+Header: "Loading... 6 of 38"
+Banner: "Some details are still loading". "Showing 6 of 38 alerts so far. Customer names for 2 rows and the other 32 alerts are still loading. What you can see is up to date."
+Button: "Stop loading". Table footer: "Loading 32 more alerts..."
+Note, what happened: The first 6 alerts arrived. Customer names for 2 of them and the other 32 alerts are still loading.
+Note, what you can do next: Keep reading what is here, or press Stop loading. You can tick rows, but bulk actions wait until loading finishes so the count on the button is right.
+
+STATE 09, NO PERMISSION
+Message: "You do not have access to exposure alerts". "Your role, Desk Observer, can view the Sites page but not exposure alerts for Calgary. These alerts include customer names and demand data."
+Buttons: "Request access", "Back to my sites"
+Note, what happened: Your role (Desk Observer) does not include exposure alerts for this region. Nothing is broken, and the chart, table and filters are hidden on purpose.
+Note, what you can do next: Request access from your desk lead, or go back to your own sites. The request goes to an admin and you get an email when it is decided.
+
+STATE 10, SOMEONE ELSE CHANGED IT
+Banner: "Dana Reyes closed A-4819 two minutes ago". "Your selection included A-4819, so your Close 6 skipped it and closed the other 5. Nothing Dana did was overwritten, and nothing of yours was lost."
+Buttons: "Show what changed", "Reload the list". Row A-4819 shows "Closed by Dana Reyes".
+Note, what happened: Another operator, Dana Reyes, closed A-4819 after you opened the page. The conflicting row is tinted and its checkbox is cleared.
+Note, what you can do next: Press Show what changed to see her edit, reload the list, or reselect rows. The other rows you chose are still selected and ready.
+
+STATE 11, ERROR
+Banner: "Could not load alerts". "The server did not answer (error 503). Nothing you did caused this, and no alert has been changed."
+Buttons: "Try again", "Copy error details", link "Contact support"
+Chart message: "The chart could not load. It will reload with the list."
+Message: "There are no alerts to show right now". "Last successful load: 10:42 AM. We will retry automatically in 15 seconds."
+Note, what happened: The server returned error 503 while loading alerts. No alert was changed.
+Note, what you can do next: Press Try again (it also retries by itself in 15 seconds), copy the error details, or contact support if it keeps failing.
+
+=== BULK ACTION AND UNDO ===
+
+BULK 1, SELECT SEVERAL ROWS, ONE ACTION
+Bar: "6 selected". "4 shown below and 2 hidden by your filters (Region: Calgary). The button acts on all 6."
+Buttons: link "Show the 2 hidden", link "Clear selection", "Send notice to 6 sites", "Close 6 alerts"
+Note, what happened: You ticked 4 rows, and 2 more rows you ticked earlier are now hidden by the Region: Calgary filter. The bar counts all 6, and the primary button says exactly what it will do: Close 6 alerts.
+Note, what you can do next: Close 6 alerts, show the 2 hidden rows to check them, clear the selection, or send notices (a separate action that cannot be undone, see Bulk 3).
+
+BULK 2, UNDO BAR AFTER CLOSE 6
+Undo bar: "Closed 6 alerts". "4 were shown and 2 were hidden by your filters. Undo puts all 6 back as Open." "Cannot be undone: notices already sent to customers. No notices were sent for these 6." "Undo for 10 more seconds". Button: "Undo"
+Note, what happened: The 6 alerts closed straight away and left the list. There is no "Are you sure?" step. A bar at the bottom says what changed, how long Undo lasts (10 seconds, with a shrinking bar) and what Undo cannot do.
+Note, what you can do next: Press Undo within 10 seconds to bring all 6 back as Open. After that you can still reopen a single alert from its page. If you leave the page, the closing stays and the bar disappears.
+
+BULK 3, THE ACTION THAT CANNOT BE UNDONE: SEND NOTICE
+Intro: "Send curtailment notice to 6 sites". "Sending a notice emails the customer's contact. An email cannot be taken back, so Undo is not offered. Instead the app slows the action down in three steps."
+Step 1, Confirm: "Send notice to 6 sites?" "Each customer contact gets an email. Sent emails cannot be recalled or undone." Lists Northside Logistics (S-203), Bow River Foods (S-088), Ridgeview Plastics (S-052) and 3 more sites. Checkbox (ticked): "I checked the 6 customers and sites". Buttons: "Start sending (30 s hold)", "Cancel"
+Step 2, Hold, cancel any time: "Sending 6 notices in 24 s". "Nothing has gone out yet. Press Cancel sending and no email is sent." Buttons: "Cancel sending", "Send now"
+Step 3, Sent: "6 notices sent at 10:52 AM". "This cannot be undone. If a notice was wrong, send a correction from the alert. The record keeps the original." Button: "View sent notices"
+Note, what happened: Sending an email to a customer cannot be taken back, so Undo is not offered for it. The app prevents mistakes before the send and delays the send itself.
+Note, what you can do next: Step 1: read the count and names, tick the check box, then start. Step 2: during the 30 second hold, press Cancel sending and nothing goes out. Step 3: once sent, send a correction if needed.
+
+=== AI SUGGESTION ===
+
+AI 1, ACCEPT, CHANGE OR DISMISS
+Banner: "Reviewing suggestion: close 5 of 6 alerts". "You unticked A-4775, so the suggestion now covers 5 rows. Nothing has changed yet. Why these rows: under their limit for 72 hours or more (6 of 6), no notice waiting (6 of 6), no new alert since (6 of 6). Confidence: High."
+Buttons: "Close 5 alerts", "Select all 6 again", "Dismiss suggestion", link "Turn off suggestions"
+Note, what happened: You pressed Review the 6 rows and unticked A-4775. The suggestion now covers 5 rows and the button says Close 5 alerts. The AI shows what it will do, which rows, why, and how sure it is. Nothing happens until you press the button.
+Note, what you can do next: Press Close 5 alerts, tick the row again to get back to 6, dismiss the suggestion, or turn suggestions off.
+
+AI 2, WHEN THE AI IS UNSURE
+Banner: "I am not sure about 3 of these alerts". "I would not close them yet. Only 3 of the 6 candidates meet my full rule. The other 3 went back under their limit less than 72 hours ago. Confidence: Low (3 of 6 rows match). I have not selected anything for you."
+Buttons: "Show the 3 unsure rows", "Dismiss", link "Why am I seeing this?". The 3 doubtful rows are tinted amber and the Notice column says "Back under < 72 h".
+Note, what happened: Only 3 of the 6 candidate rows meet the rule, so confidence is Low. The AI says it is unsure, selects nothing, and tints the doubtful rows amber (labelled in the Notice column) so the cue does not rely on colour alone.
+Note, what you can do next: Check the 3 rows yourself, select and close them only if you agree, dismiss, or ask why you are seeing this.
+
+AI 3, DISMISS AND TURN SUGGESTIONS OFF
+Banner: "AI suggestions are off". "You will not see suggested bulk actions. You can still select rows and act yourself. Turn them back on any time." Button: "Turn on suggestions"
+Settings card, "Settings: AI suggestions":
+ "Suggest bulk actions" (OFF): "Shows a suggestion bar above the list, such as "Close 6 alerts"."
+ "Only suggest when confidence is High" (ON): "Hides Low and Medium confidence suggestions."
+ "Show why for each suggestion" (ON): "Lists the rule and the rows that matched."
+After you press Dismiss: "Suggestion dismissed". "We will not suggest closing these 6 alerts again. You can still select them yourself." Button: "Undo dismiss"
+Note, what happened: You dismissed the suggestion, then turned off Suggest bulk actions in Settings. The screen works fully without AI, and the table, filters and bulk actions are unchanged.
+Note, what you can do next: Turn suggestions back on in Settings or from the banner, or press Undo dismiss to bring this suggestion back.
+
+=== NOTES AT THE BOTTOM OF THE PAGE ===
+
+NOTES: CHART, FILTERS AND COUNT
+- Question written above the chart: "Which sites went furthest over their demand limit in the last 7 days?"
+- Bars are labelled directly with their values (4.2 MW, 3.1 MW ...). No legend is needed.
+- The same data sits next to the chart as a table ("Same data as a table").
+- One series in one colour (Blue 700) plus text labels, so it reads in greyscale. Status uses words and symbols (Over limit with a triangle, Back under limit with a tick), not colour alone.
+- Text and bar colours come from the design-system tokens: ink-900, gray-600, slate-500, blue-700 on white (4.5:1 or better for text, 3:1 or better for bars). Run the Figma colour contrast check on this page to confirm.
+- Filters are chips with an x, plus Clear filters. The count always says "Showing X of Y alerts, N filters on", and the sort order is stated top right.
+
+NOTES: USE OF AI (LAB 3)  <-- PLEASE CHECK THIS ONE CAREFULLY
+- Claude (Claude Code, via the Figma tools) built the frames on this page from the lab brief and the existing Merit Order design system: the screen layout, all 11 states, the chart and table, the bulk action and undo bar, and the AI suggestion screens.
+- The scenario (Exposure alerts for a desk operator, closing alerts, sending curtailment notices as the one action that cannot be undone) and all wording were generated by Claude and are meant to be reviewed and edited by the team.
+- The AI suggestion shown in the design is a design mock only. No real AI model is used. All names, sites and numbers are invented.
