@@ -1,0 +1,92 @@
+LAB 3 DATA SCREEN: PROOFREADING CORRECTIONS (Melody)
+Checked against: lab3/Lab3_Data_Screen_text_for_proofreading.txt and the Lab 3 brief and rubric.
+Format, as Noah asked: "Frame name: old text -> new text", then the reason.
+
+Result of check 2: all 11 state notes say what happened AND what the user can do next. None are missing a part.
+
+
+=== PART 1: THINGS THAT CONTRADICT EACH OTHER===
+
+1. State 04: "Showing 1 of 1 alert, 2 filters on" -> "Showing 1 of 38 alerts, 2 filters on"
+   Why: the count always shows the total that exists (State 03 note says so). The note also says "remove a filter to see more alerts", which can't happen if only 1 alert exists.
+
+2. State 05 AI banner: "Rule: under limit for 72 h or more, no notice waiting." -> "Rule: under limit for 72 h or more, no notice waiting, no new alert since."
+   Why: AI 1 lists 3 conditions for the same suggestion. State 05 only lists 2.
+
+3. State 09 note: "Request access from your desk lead, or go back to your own sites. The request goes to an admin and you get an email when it is decided." -> "Request access, or go back to your own sites. The request goes to your desk lead, and you get an email when they decide."
+   Why: the note says both "desk lead" and "admin". Pick one. If it really is an admin, use "admin" in both places.
+
+4. State 10 note: "Press Show what changed to see her edit, reload the list, or reselect rows. The other rows you chose are still selected and ready." -> "Press Show what changed to see what Dana changed, or reload the list. Your other 5 alerts are already closed, and you can undo that from the undo bar."
+   Why: the banner says your Close 6 already closed the other 5. So they can't be "still selected and ready".
+
+5. AI 2 vs AI 3: the setting "Only suggest when confidence is High" is shown ON. With that setting on, the Low-confidence banner in AI 2 would never appear.
+   Fix (pick one): show that setting as OFF in AI 3, or add a line to the AI 2 note: "This banner only appears when Only suggest when confidence is High is off."
+
+6. AI 2 banner and note: it isn't clear which 3 rows are which. The banner says "not sure about 3", "would not close them yet", and "Only 3 of the 6 candidates meet my full rule". The note then says "Check the 3 rows yourself, select and close them only if you agree".
+   Banner: "I am not sure about 3 of these alerts" -> "I am not sure about 3 of these 6 alerts"
+   Banner: "I would not close them yet. Only 3 of the 6 candidates meet my full rule. The other 3 went back under their limit less than 72 hours ago." -> "3 alerts meet my full rule. The other 3 went back under their limit less than 72 hours ago, so I would not close those yet."
+   Note: "Check the 3 rows yourself, select and close them only if you agree, dismiss, or ask why you are seeing this." -> "Press Show the 3 unsure rows to check them yourself, and close them only if you agree. You can also dismiss, or press Why am I seeing this?"
+
+7. Notes, chart filters and count: "plus Clear filters" -> "plus Clear all filters"
+   Why: the button in State 03 says "Clear all filters".
+
+
+=== PART 2: CLARITY AND WORDING ===
+
+8. State 02 note: "If you expected alerts, check the demand-limit settings, or read how alerts work." -> "If you expected alerts, check the demand-limit settings, or press See how alerts work."
+   Why: uses the button's real name.
+
+9. State 05 note: "The list has 38 alerts with 3 filters on. 10 are shown." -> "38 alerts exist, and 10 match the 3 filters that are on."
+   Why: the old wording sounds like 38 alerts match the filters.
+
+10. State 05 note: "The 6 purple-tinted rows are the rows the AI suggestion is about." See Part 3, question A, before changing this.
+
+11. State 10 banner: "two minutes ago" -> "2 min ago"
+    Why: State 07 writes times as "14 min ago".
+
+12. State 11 message: "There are no alerts to show right now" -> "Alerts could not be shown right now"
+    Why: "There are no alerts" sounds like the empty state, as if alerts don't exist. Here they exist but failed to load.
+
+13. Bulk 2 note: "If you leave the page, the closing stays and the bar disappears." -> "If you leave the page, the alerts stay closed and the bar disappears."
+
+14. Bulk 3 intro: "Instead the app slows the action down in three steps." -> "Instead, the app slows the action down in three steps."
+
+15. Bulk 3 note: "tick the check box" -> "tick the checkbox"; "the 30 second hold" -> "the 30-second hold"
+    Why: "checkbox" is one word everywhere else. "30-second" takes a hyphen when it comes before a noun.
+
+16. Button names: State 05 and State 10 say "Close 6", but Bulk 1 says "Close 6 alerts" and AI 1 says "Close 5 alerts". Use one form everywhere. Suggestion: "Close 6 alerts", because it says what will be closed.
+
+17. Notes, chart filters and count: "Run the Figma colour contrast check on this page to confirm." -> replace with the result once Altesse has run the check, for example: "Checked with the Figma contrast plugin on [date]: all text 4.5:1 or better, all bars 3:1 or better."
+    Why: it's an instruction to the team. The person marking it will read it as unfinished work.
+
+
+=== PART 3: DESIGN QUESTIONS FOR NOAH ===
+
+A. State 05: are the 6 suggested rows marked in a way that doesn't use colour, such as a label or icon? If not, add one (for example "Suggested" in the Notice column). AI 2 already does this with amber rows and a Notice label, and its note says the cue "does not rely on colour alone". State 05 should match.
+
+B. The sort order: the notes say it is "stated top right", but the doc doesn't include the sort text. Please send it so it can be proofread. The rubric names sort order for the top mark.
+
+C. Bulk 2 undo bar: 10 seconds is short for keyboard and screen reader users. They have to reach and press Undo before it disappears. Our WCAG 2.2 AAA target includes 2.2.3 No Timing. Consider keeping the bar until the user dismisses it or leaves the page. The note already says you can reopen alerts later, so this is lower risk, but it's still worth raising.
+
+D. AI 2 has no "Turn off suggestions" link, but AI 1 and State 05 do. Consider adding it so the way to turn suggestions off is in the same place every time.
+
+E. AI 2 speaks as "I" ("I am not sure", "my full rule"), but State 05 and AI 1 don't. Do we want one voice for the AI throughout?
+
+F. Bulk 3 step 2 has a "Send now" button that skips the 30-second hold. That weakens the "delay" the brief asks for. Keep it only if there's a reason.
+
+
+=== PART 4: AI-USE NOTE ===
+
+What's wrong with the current note:
+- It's written as if the review hasn't happened yet ("are meant to be reviewed and edited by the team"). By the time we submit, it should say what the team actually did.
+- It doesn't say who did what. The doc asked that it be "accurate about what each of us did".
+- It leaves out other AI use. Melody used Claude (Claude Code) to proofread this text and draft the submission comment.
+
+Replacement note (paste in place of the current "NOTES: USE OF AI (LAB 3)" text on the Figma page):
+
+NOTES: USE OF AI (LAB 3)
+- Noah used Claude (Claude Code, connected to Figma) to build the frames on this page from the lab brief and our existing Merit Order design system: the screen layout, all 11 states, the chart and table, the bulk action and undo bar, and the AI suggestion screens.
+- Claude also came up with the scenario (exposure alerts for a desk operator, closing alerts, and sending curtailment notices as the one action that cannot be undone) and wrote the first draft of all the text on the page.
+- Melody used Claude to proofread all the text and check it against the lab brief. Claude found errors and contradictions and suggested corrections. Melody reviewed every suggestion and decided which to keep. Noah applied the changes in Figma.
+- Altesse ran the Figma contrast plugin, checked every frame for clipped or overlapping text, and checked the AI frames against the brief. Nathan checked the 11 states and the bulk action and undo frames against the brief, and confirmed the Figma link opens with view access. Neither used an AI tool for these checks.
+- The AI suggestion shown in the design is a mock-up only. No real AI model runs in it. All names, sites and numbers are invented.
