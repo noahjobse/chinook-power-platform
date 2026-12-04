@@ -1,0 +1,2 @@
+-- OWNER: Altesse. Star schema in schema "warehouse"; fact grain: one row per site per day.
+-- TODO
