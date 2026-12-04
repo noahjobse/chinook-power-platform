@@ -1,6 +1,6 @@
 # Phase 4 team briefs
 
-Due **Mon Dec 7, 11:59 PM**. Activity 4 is due Dec 5 and comes first.
+Due **Mon Dec 7, 11:59 PM**. This comes first; Activity 4 is due Wed Dec 9.
 
 ## Design (decided)
 - **Warehouse:** star schema in a `warehouse` schema. Grain: **one row per site per day**.
