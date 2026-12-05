@@ -193,3 +193,12 @@ the planner picked a seq scan, with it filled it picked GIN. _Rejected:_ forcing
 `enable_seqscan = off` as the only evidence (shows nothing about the planner's own choice); leaving the
 update committed (changes the shared dataset). _Revisit:_ switch to `jsonb_path_ops` if no query ever
 uses `?`; rerun 04/06 on the pgvector database before the next phase.
+
+**D21 — Phase 4: daily-grain margin warehouse, SQL ETL, Plotly, Neon** · 2026-12-04
+Warehouse grain is one row per site per day, built in a PostgreSQL `warehouse` schema by plain SQL
+that truncates and reloads; visuals in Python Plotly; only the warehouse schema is deployed to Neon.
+_Why:_ little time; no new tooling; the brief asks for Neon console figures, and a daily rollup is
+expected to fit the 0.5 GB free limit (measure before upload). This changes D13's dbt/BigQuery
+warehouse for Phase 4; D13's rejection of Neon was about the full interval data and still holds.
+_Rejected:_ hourly grain (about 6.1M rows a year at 700 sites); monthly grain (too thin to analyse);
+dbt and Python ETL (setup time); Power BI and Tableau (not reviewable in git); Azure VM and Supabase.

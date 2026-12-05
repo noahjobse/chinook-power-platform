@@ -1,0 +1,2 @@
+-- OWNER: Noah. Row count per warehouse table, one total, one known record. This output is the baseline.
+-- TODO

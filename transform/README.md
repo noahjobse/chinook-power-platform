@@ -14,4 +14,4 @@ Contract with `db/`: the operational entities here are the source dimensions; co
 history is materialized as Type-2 SCDs in the warehouse (the operational store keeps only current
 + effective dates, deliberately).
 
-Nothing here yet.
+Nothing here yet. The Phase 4 warehouse lives in [`../Phase4_Analytics_Cloud/`](../Phase4_Analytics_Cloud/) (decision D21).
