@@ -24,3 +24,9 @@ named **Help**.
 
 ## AI use
 Record each tool and what it did before submitting.
+
+## Status (Sat Dec 5)
+Figma page "Help" is built and wired: https://www.figma.com/design/SipacXZfAdkpQ4WBItJFAU/?node-id=152-812
+(press Present, start at H-01). Parts 1 and 2: H-02 to H-05. Parts 3 and 4: H-01, H-06, H-07.
+Text for proofreading: `a4/help-copy.txt`. Send fixes as "Screen name: old text -> new text".
+Before submitting: update the AI use box with who proofread and reviewed.
