@@ -18,4 +18,4 @@ Never commit passwords or connection strings. Put the Neon connection string in 
 (gitignored) as `NEON_URL`.
 
 ## Dashboards
-Screenshots in `Analytics_Dashboard/screenshots/` (to be added).
+Plotly dashboard, visuals, what each shows, and recommendations: [`Analytics_Dashboard/README.md`](Analytics_Dashboard/README.md) (screenshots in `Analytics_Dashboard/screenshots/`).
