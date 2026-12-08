@@ -1,0 +1,27 @@
+A4 help-copy.txt fixes
+
+FIXES
+
+H-01: "Do first: check the alert is for the right site, then choose Escalate to curtailment notice." -> "Do first: check that the alert is for the right site, then choose Escalate to curtailment notice."
+
+H-01: "The date and time the site must cut load, in the next 7 days" -> "The date and time the site must cut load, within the next 7 days"
+
+H-02: "Say why the site must cut load, 10 to 500 characters." -> "Say why the site must cut load. Use 10 to 500 characters."
+
+H-03: "Curtailment window: the time when the site has to use less power. Curtailment means asking a site to cut its electricity use for a while." -> "Curtailment means asking a site to use less electricity for a while. The curtailment window is when the site has to do this."
+
+H-03: "It is not shown on hover only." -> "It does not open on hover alone."
+
+H-04: "Choose a curtailment window in the next 7 days." -> "Choose a curtailment window within the next 7 days."
+
+H-04: "the summary is announced, focus moves to the first field with a problem, each message sits with its field." -> "the summary is announced, focus moves to the first field with a problem, and each message sits with its field."
+
+H-06: "Before you send: Have ready the contact email for the site, the reason, and the date and time the site must cut load." -> "Before you send: have ready the contact email for the site, the reason for curtailment, and the date and time the site must cut load."
+
+H-06: "Curtailment window: the time when the site has to do it." -> "Curtailment window: the date and time when the site has to use less electricity."
+
+H-06: "Recall: withdrawing a notice after it was sent." -> "Recall: withdrawing a notice after it has been sent."
+
+H-06: "Missing window: choose a time in the next 7 days." -> "Missing curtailment window: choose a date and time within the next 7 days."
+
+H-06: "Incomplete email: check for the @ and the ending, such as .example or .ca." -> "Incomplete email: check for the @ and the ending, such as .com or .ca."
