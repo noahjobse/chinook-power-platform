@@ -6,52 +6,52 @@ Heading: Before you send
 Have ready:
 - The contact email for the site
 - The reason for curtailment, in a sentence or two
-- The date and time the site must cut load, in the next 7 days
-Do first: check the alert is for the right site, then choose Escalate to curtailment notice.
+- The date and time the site must cut load, within the next 7 days
+Do first: check that the alert is for the right site, then choose Escalate to curtailment notice.
 Button on every screen, top right: Help
 
 H-02 Compose, hint above each field
 Summary: 3 required fields left: Contact email, Reason for curtailment and Curtailment window.
-Recipient site: Filled in from alert A-4821. Example: S-203. Cannot be changed here.
+Recipient site: Filled in from alert A-4821. Cannot be changed here.
 Business: Filled in from alert A-4821. Cannot be changed here.
 Contact email (Required): The person at the site who gets the notice. Example: ops@northsidelogistics.example
-Reason for curtailment (Required): Say why the site must cut load, 10 to 500 characters. Example: Demand exceeded the agreed site limit.
-Curtailment window (Required): When the site must cut load, within the next 7 days. Example: 9 Oct 2026, 6:30 PM
+Reason for curtailment (Required): Say why the site must cut load. Use 10 to 500 characters. Example: Demand exceeded the agreed site limit.
+Curtailment window (Required): When the site must cut load, within the next 7 days. Example: 14 Dec 2026, 6:30 PM
 Question mark button name: What is a curtailment window?
 
 H-03 Toggletip open
-Curtailment window: the time when the site has to use less power. Curtailment means asking a site to cut its electricity use for a while.
+Curtailment means asking a site to use less electricity for a while. The curtailment window is when the site has to do this.
 Opens with touch: tap "?".
 Closes with touch: tap "?" again, or tap anywhere outside.
 Opens with keyboard: Tab to "?", press Enter or Space.
 Closes with keyboard: press Escape, or press Enter or Space on "?" again. Focus stays on "?".
-Screen reader: the text is announced when it opens. It is not shown on hover only.
+Screen reader: the text is announced when it opens. It does not open on hover alone.
 
 H-04 Errors: missing email and window
 Summary: There are 2 problems: contact email and curtailment window. What you typed is kept.
 Contact email: Enter a contact email. Example: ops@northsidelogistics.example
-Curtailment window: Choose a curtailment window in the next 7 days. Example: 9 Oct 2026, 6:30 PM
-Button: Fix and retry
-Behaviour: the summary is announced, focus moves to the first field with a problem, each message sits with its field.
+Curtailment window: Choose a curtailment window within the next 7 days. Example: 14 Dec 2026, 6:30 PM
+Button: Review and send
+Behaviour: the summary is announced, focus moves to the first field with a problem, and each message sits with its field.
 
 H-05 Error: badly formatted email
 Summary: There is 1 problem: contact email. What you typed is kept.
 Typed value: ops@northsidelogistics
-Contact email: That is not a complete email address. Check the ending after the @. Example: ops@northsidelogistics.example
+Contact email: That email address is not complete. Add the ending after the @, such as .ca. Example: ops@northsidelogistics.example
 
 H-06 Help
 Title: Help: send a curtailment notice
 Opened from the Help button, top right on every screen
-Before you send: Have ready the contact email for the site, the reason, and the date and time the site must cut load.
+Before you send: Have ready the contact email for the site, the reason for curtailment, and the date and time the site must cut load.
 Words used here:
 Curtailment: asking a site to use less electricity for a while.
-Curtailment window: the time when the site has to do it.
+Curtailment window: the date and time when the site has to use less electricity.
 Exposure: the estimated cost risk this hour while the site is above its agreed limit.
-Recall: withdrawing a notice after it was sent.
+Recall: withdrawing a notice after it has been sent.
 Fixing common mistakes:
 Missing contact email: add the address of the person at the site, for example ops@northsidelogistics.example.
-Incomplete email: check for the @ and the ending, such as .example or .ca.
-Missing window: choose a time in the next 7 days.
+Incomplete email: check that the address contains an @ and ends with a valid domain, such as .com or .ca.
+Missing curtailment window: choose a date and time within the next 7 days.
 Button: Back
 
 H-07 Mobile
