@@ -202,3 +202,17 @@ expected to fit the 0.5 GB free limit (measure before upload). This changes D13'
 warehouse for Phase 4; D13's rejection of Neon was about the full interval data and still holds.
 _Rejected:_ hourly grain (about 6.1M rows a year at 700 sites); monthly grain (too thin to analyse);
 dbt and Python ETL (setup time); Power BI and Tableau (not reviewable in git); Azure VM and Supabase.
+
+**D22 — Phase 4 warehouse: star with four dimensions, plan on the fact row, 8-dp money** · 2026-12-06
+`warehouse.fact_site_day` (grain: site x UTC day, PK `(date_key, site_key)`) with `dim_date`,
+`dim_site` (customer and location denormalized onto it), `dim_segment` and `dim_rate_plan`
+(`Phase4_Analytics_Cloud/Warehouse_Schema/`). Rate plan and segment are foreign keys on the fact row,
+not part of the key, because contract periods change on whole dates, so a site has one plan per day.
+Money measures are `numeric(18,8)` so a month of days rounds to exactly query #5's figures (checked:
+0 differing site-months in both directions); `gross_margin = revenue - wholesale_cost` is a CHECK.
+Surrogate identity keys, `YYYYMMDD` date key, Type 1 dimensions. `warehouse_checks.sql` is the
+acceptance test for the ETL. _Why:_ one-join slicing by customer type, city, segment or plan; exact
+reconciliation with the Phase 2 query portfolio; 255,500 rows / 33 MB fits Neon free. _Rejected:_
+snowflaking customer and location into their own dimensions (extra joins, no benefit at 700 sites);
+rate plan in the key (would allow two plans per site-day, which the data can't produce); rounding
+daily money to cents (cent-level drift against #5); a separate customer dimension.
