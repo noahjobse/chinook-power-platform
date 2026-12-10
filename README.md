@@ -61,3 +61,17 @@ Then open <http://localhost:8100> (set `PORT` to change it).
   non-colour error cues, keyboard-usable native controls, visible focus, errors tied to fields.
 - Not done (out of scope for the bonus): authentication, the 60-second recall as a server
   action, and the alert-triage screens (the Figma prototype covers the full flow).
+
+## Exposure assistant (final presentation demo)
+
+A live assistant on top of the same server: `prototype/app/assistant.html`. A real Claude call
+(`claude-sonnet-5-5`) answers questions about a small alerts table; every state change is decided in
+server code (`prototype/assistant.py`), not by the model: a notice needs operator approval and can be
+undone for 30 seconds, customer replies are fenced as untrusted text, and a model failure shows a
+way forward.
+
+    # one time: put your key in prototype/.env (gitignored): ANTHROPIC_API_KEY=...
+    cd prototype && python3 server.py        # then open http://localhost:8100/assistant.html
+    python3 -m unittest discover -s tests    # 24 tests, no network or key needed
+
+Demo controls on the page: "simulate the model being down" and "Reset demo data" (run Reset before each rehearsal).
