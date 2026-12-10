@@ -2,3 +2,5 @@
 prototype/notices.db
 __pycache__/
 *.pyc
+.env
+*.env
