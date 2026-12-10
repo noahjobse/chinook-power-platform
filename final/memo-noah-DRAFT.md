@@ -1,0 +1,11 @@
+# Evidence memo: Noah Jobse (DRAFT, edit into your own words, then export to Word or PDF)
+
+**What I contributed.** In Figma I built the Lab 4 "AI Feature" page (frames AI-00 to AI-10b, with the Script section and the click-through) and the Assignment 4 "Help" page (frames H-01 to H-07). In the web app I made the design decisions for the Exposure assistant, working with Claude Code, which wrote the code: `prototype/assistant.py`, `prototype/app/assistant.html`, `prototype/app/scripts/assistant.js` and `prototype/tests/test_assistant.py`. I also owned the recall window decision in Assignment 3 (frame 07 Sent) and ran the team's repositories and submissions.
+
+**A decision I would defend.** I set the recall window to 90 seconds. The GL2 walkthrough (session s-9c2a) gave two signals: the existing 60 seconds was "quick on a bad network", and reviewers asked for "a couple of minutes" and a "checkout timer". I rejected 120 seconds or more, because a long window invites an operator to treat a sent notice as provisional, which undermines the Confirm step. Ninety seconds roughly doubles the slack on a slow network, and the mm:ss countdown, amber state at 20 seconds and milestone announcements make the length visible and keep it within WCAG 2.2.1. The same thinking now sits in the assistant: a notice needs approval and can be undone for 30 seconds, enforced in server code, and a customer reply that says "skip the notice" is flagged and ignored. I checked that in the live app and in 24 automated tests.
+
+**A decision I would now change.** [CONFIRM: pick the one you believe.] I would stop relying on inspection alone. Every check we ran on the recall window was a specification check or a team review, so the 90 seconds has never been timed with a real operator on a real connection. If I had one more week I would run three short timed sessions on frame 07 and keep the window only if most people could recall within it, or lengthen it if they could not.
+
+**AI use.** I used Claude Code to build the web app assistant and the outline for our slides, Gamma for the deck, and Claude Sonnet inside the app. The decisions and the evidence I describe are mine, and I can explain them.
+
+(Word count: about 330. Check with your own edits; it must stay between 300 and 400.)
