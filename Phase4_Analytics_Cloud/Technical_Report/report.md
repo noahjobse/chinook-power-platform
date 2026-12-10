@@ -1,7 +1,7 @@
 # Phase 4 technical report: analytics and cloud administration
 
 **Chinook Power, Group 5:** Noah Jobse, Melody Shih, Altesse Imena
-**Course:** DBAD4000 Advanced Database · **Due:** Monday, December 7, 2026
+**Course:** DBAD4000 Advanced Database · **Due:** Wednesday, December 9, 2026
 
 ## 1. Tools and setup
 
@@ -12,8 +12,8 @@
 | Warehouse | Star schema in the PostgreSQL schema `warehouse` (decisions D21, D22) |
 | ETL | Plain SQL (`ETL/02_etl.sql`): full truncate-and-reload in one transaction |
 | BI tool | Python Plotly 7.2 with psycopg 3.3; interactive HTML page plus PNG screenshots |
-| Cloud | Neon, free plan, region **[Noah]**, PostgreSQL **[Noah: `SELECT version()` on Neon]** |
-| Backups | pgAdmin backup (custom format) of the Neon database, kept **[Noah: where the file lives]** |
+| Cloud | Neon, free plan, region AWS US West 2 (Oregon), PostgreSQL 18.7 |
+| Backups | pgAdmin backup (custom format) of the Neon database, kept on a team member's laptop outside the repository (`neondb_backup.backup`, 4.4 MB) |
 
 The operational tables stay on our machines. Only the finished `warehouse` schema goes to Neon,
 copied with `pg_dump -n warehouse`. This keeps the cloud copy small (31 MB) and keeps customer
@@ -26,7 +26,65 @@ master data out of the cloud.
 One fact table and four dimensions (diagram: `Warehouse_Schema/README.md`; DDL:
 `Warehouse_Schema/01_warehouse.sql`).
 
-**[Insert the rendered ER diagram from Warehouse_Schema/README.md here.]**
+```mermaid
+erDiagram
+    dim_date      ||--o{ fact_site_day : "date_key"
+    dim_site      ||--o{ fact_site_day : "site_key"
+    dim_segment   ||--o{ fact_site_day : "segment_key"
+    dim_rate_plan ||--o{ fact_site_day : "rate_plan_key"
+
+    fact_site_day {
+      integer  date_key PK "FK dim_date"
+      integer  site_key PK "FK dim_site"
+      integer  segment_key FK
+      integer  rate_plan_key FK
+      smallint reading_count "hours of data, 24 = full day"
+      numeric  consumption_mwh
+      numeric  revenue
+      numeric  wholesale_cost
+      numeric  gross_margin "= revenue - wholesale_cost"
+    }
+    dim_date {
+      integer  date_key PK "YYYYMMDD"
+      date     full_date UK
+      smallint day_of_month
+      smallint day_of_week "ISO, 1 = Monday"
+      text     day_name
+      boolean  is_weekend
+      smallint iso_week
+      smallint month
+      text     month_name
+      smallint quarter
+      smallint year
+      text     season
+    }
+    dim_site {
+      integer site_key PK
+      bigint  site_id UK "natural key"
+      text    city
+      text    province
+      text    postal_code
+      text    site_status
+      bigint  customer_id
+      text    customer_name
+      text    customer_type
+    }
+    dim_segment {
+      integer segment_key PK
+      text    segment_code UK
+      text    segment_description
+    }
+    dim_rate_plan {
+      integer rate_plan_key PK
+      bigint  rate_plan_id UK "natural key"
+      text    plan_name
+      text    plan_type "FIXED or FLOATING"
+      numeric price_per_mwh "FIXED"
+      numeric adder_per_mwh "FLOATING"
+      numeric floor_per_mwh "FLOATING"
+      numeric cap_per_mwh "FLOATING"
+    }
+```
 
 | Table | Key | Hierarchy |
 |---|---|---|
@@ -79,11 +137,11 @@ All five acceptance checks in `Warehouse_Schema/warehouse_checks.sql` returned t
 The dashboard (`Analytics_Dashboard/dashboard.py`) reads only the `warehouse` schema, from either the local database or Neon. The headline KPIs for 2025 are: revenue **$1,602,769**, wholesale cost
 **$1,446,508**, gross margin **$156,261**, margin **9.7%**, volume **28,930 MWh**.
 
-**[Insert screenshots/kpis.png]**
+![KPIs](../Analytics_Dashboard/screenshots/kpis.png)
 
 ### 3.1 Margin per MWh by rate plan
 
-**[Insert screenshots/margin_by_plan.png]**
+![margin per MWh by rate plan](../Analytics_Dashboard/screenshots/margin_by_plan.png)
 
 Shows what each plan earns on every MWh it sells. *Fixed 45* is the only plan that loses money:
 −$5.00/MWh, −$28,467 across 152 sites. *Fixed 52* clears cost by only $2.00/MWh. The floating
@@ -92,7 +150,7 @@ selling.
 
 ### 3.2 Monthly gross margin by plan type
 
-**[Insert screenshots/monthly_margin.png]**
+![monthly margin by plan type](../Analytics_Dashboard/screenshots/monthly_margin.png)
 
 Stacked fixed versus floating margin by month. Floating plans carry 46.7% of the volume but earn
 85.5% of the margin. Margin peaks in December–January and is lowest in June. **Decision
@@ -100,7 +158,7 @@ supported:** which plan type to promote, and when cash flow is strongest.
 
 ### 3.3 Average daily consumption by weekday and month
 
-**[Insert screenshots/weekday_heatmap.png]**
+![weekday by month heatmap](../Analytics_Dashboard/screenshots/weekday_heatmap.png)
 
 Average consumption per site per day, for each weekday and month, by segment. This drills down the date hierarchy. Small-commercial sites use about half as much at weekends; homes use slightly
 more. 32.1% of the year's energy is used in December–February. **Decision supported:** how much
@@ -108,7 +166,7 @@ winter volume to hedge, and when to schedule meter work (summer weekends).
 
 ### 3.4 Margin per MWh by segment and plan type
 
-**[Insert screenshots/segment_plan.png]**
+![margin per MWh by segment and plan type](../Analytics_Dashboard/screenshots/segment_plan.png)
 
 A floating MWh earns about six times a fixed MWh in both segments ($9.69–9.97 against
 $1.31–1.54). Small-commercial floating sites (67 of them) earn $101,221, 65% of all margin.
@@ -130,20 +188,34 @@ $1.31–1.54). Small-commercial floating sites (67 of them) earn $101,221, 65% o
 
 ### 4.1 Deployment
 
-**[Noah: steps from Cloud_Deployment/deploy.md in two or three sentences, with no connection strings.]**
+We created a Neon free-plan project in AWS US West 2 (Oregon). `Cloud_Deployment/load_to_neon.sh` rebuilds the warehouse on the local PostgreSQL (schema, ETL, acceptance checks), then runs `pg_dump -n warehouse --no-owner --no-privileges` and pipes it into `psql` on Neon. The connection string is read from a hidden prompt or an environment variable, so it is never written to a file or a command line. The script then runs the check query on Neon and prints the database size.
 
 | Neon figure (from the console) | Value |
 |---|---|
-| Database size | **[Noah]** (31 MB measured locally before upload) |
-| Compute used | **[Noah]** |
-| Performance observation | **[Noah: e.g. delay on the first query after scale-to-zero against a warm query]** |
+| Database size | 39 MB (Neon console); 31 MB measured locally before upload |
+| Compute used | 0.25 to 2 CU autoscaling (free plan), scale to zero when idle |
+| Performance observation | A warm `count(*)` on `fact_site_day` (255,500 rows) took about 60 ms from Calgary to Oregon. The compute had suspended and restarted before the drill ("Started 4 minutes ago" in the console), so the first connection after idle pays a cold-start delay; we did not time it. |
 
 ### 4.2 Architecture
 
-**[Noah: architecture diagram.]** It needs to show: the synthetic generator and the operational
-PostgreSQL (local) → SQL ETL (local) → `warehouse` schema (local) → `pg_dump -n warehouse` →
-Neon (cloud) → Plotly dashboard (local machine, reading Neon); and the pgAdmin backup file
-**[location]**, plus Neon's own point-in-time history.
+```mermaid
+flowchart LR
+  subgraph Local["Local machine (Docker)"]
+    G["Synthetic generator<br/>make load"] --> O[("Operational PostgreSQL 16<br/>site, contract, meter_reading")]
+    O --> E["SQL ETL<br/>02_etl.sql, one transaction"]
+    E --> W[("warehouse schema<br/>star schema, 31 MB")]
+    D["Plotly dashboard<br/>dashboard.py"]
+  end
+  W -- "pg_dump -n warehouse<br/>piped to psql (TLS)" --> N
+  subgraph Cloud["Neon, AWS US West 2 (Oregon)"]
+    N[("Postgres 18.7<br/>warehouse schema, 39 MB<br/>0.25 to 2 CU")]
+    H[("Neon point-in-time history")]
+  end
+  N -. "pgAdmin backup, custom format" .-> B[["neondb_backup.backup<br/>off Neon, on a laptop"]]
+  N --- H
+  N -- "reads via DATABASE_URL" --> D
+```
+
 
 ### 4.3 Check query baseline
 
@@ -151,21 +223,21 @@ Neon (cloud) → Plotly dashboard (local machine, reading Neon); and the pgAdmin
 
 | Item | Baseline |
 |---|---|
-| Row counts | **[Noah]** (expected: dim_date 365, dim_site 700, dim_segment 2, dim_rate_plan 5, fact_site_day 255,500) |
-| Total | **[Noah]** (expected: gross margin $156,261.00) |
-| Known record | **[Noah]** |
+| Row counts | dim_date 365, dim_site 700, dim_segment 2, dim_rate_plan 5, fact_site_day 255,500 |
+| Total | gross margin $156,261.00 |
+| Known record | site 1 on 2025-06-15: 0.033234 MWh, revenue $1.93, gross margin $0.27 |
 
 ### 4.4 RTO/RPO log
 
 | Item | Value |
 |---|---|
-| Backup taken (time, tool) | **[Noah]** |
-| What was broken (time) | **[Noah]** |
-| Restore finished (time) | **[Noah]** |
-| Achieved RPO | **[Noah]** |
-| Rows lost | **[Noah]** |
-| Achieved RTO | **[Noah]** |
-| Check query matches baseline? | **[Noah]** |
+| Backup taken (time, tool) | 8:11 PM MST, Dec 9, pgAdmin Backup, custom format |
+| What was broken (time) | 8:12 PM: `DROP TABLE warehouse.fact_site_day CASCADE;` in the Neon SQL Editor |
+| Restore finished (time) | 8:13 PM: pgAdmin Restore with Clean before restore. pgAdmin reported "process failed" because of harmless "already exists" errors on existing objects; the check query then matched the baseline. |
+| Achieved RPO | 1 minute (backup 8:11 PM to failure 8:12 PM) |
+| Rows lost | 0 (no writes between the backup and the failure) |
+| Achieved RTO | 2 minutes (failure 8:12 PM to verified with the check query 8:14 PM) |
+| Check query matches baseline? | Yes: identical row counts, total and known record |
 
 ## 5. Deployment choice, alternatives and service levels
 
@@ -182,16 +254,13 @@ the size and compute figures the brief asks for.
   and an API we do not need, and free projects pause after a week of inactivity.
 
 **What we would promise.** **RPO: 24 hours** from a nightly pgAdmin/`pg_dump` backup kept off Neon,
-tightened in practice by Neon's point-in-time restore window **[Noah: confirm the free plan's
-window in the console]**. A lower RPO is not needed, because the warehouse is rebuilt from the
-operational database by the ETL in about 15 seconds. **RTO: [Noah: achieved RTO rounded up, with a
-margin], e.g. 1 hour**, covering the restore plus the check query.
+which Neon's own point-in-time history can tighten (its window is shown on the console's Backup & Restore page; we did not rely on it). A lower RPO is not needed, because the warehouse is rebuilt from the
+operational database by the ETL in about 15 seconds. **RTO: 1 hour**, against an achieved 2 minutes in the drill, which leaves a wide margin for finding the failure and for a larger database.
 
 ## 6. Security and administration
 
 - **Access control.** Neon credentials are only ever in `.env` (gitignored) as `NEON_URL`. The
-  dashboard reads its connection string from the environment. **[Noah: whether the dashboard uses a
-  read-only role on Neon; if not, say so as a known gap.]**
+  dashboard reads its connection string from the environment. Known gap: we did not create a read-only role on Neon, so a dashboard pointed at Neon would connect as the owner role. A read-only role is the first thing we would add. The Neon password was also typed into a Claude Code session to run the load, so it was reset afterwards.
 - **Encryption.** Neon requires TLS for connections (`sslmode=require`) and encrypts data at rest.
 - **Data minimisation.** Only the warehouse goes to the cloud. Customer names are the only personal
   data in it (on `dim_site`), and they are synthetic.
@@ -214,14 +283,14 @@ site, such as our full hourly interval data (decision D13).
 
 | Member | Role | Specific tasks |
 |---|---|---|
-| Noah Jobse | Cloud and planning lead | Phase 4 plan and team briefs (D21); Neon deployment; check query and baseline; architecture diagram; restore drill and RTO/RPO log **[Noah: confirm or edit]** |
+| Noah Jobse | Cloud and planning lead | Phase 4 plan and team briefs (D21); Neon project and deployment (loading the warehouse with `load_to_neon.sh`); check query and baseline; architecture diagram; pgAdmin backup, break and restore drill with the RTO/RPO log; report sections 4 to 6 |
 | Melody Shih | ETL and report lead | ETL SQL (`02_etl.sql`) and transformation log; ran the ETL twice and recorded row counts; ran the acceptance checks; technical report |
 | Altesse Imena | Warehouse and dashboard lead | Star schema DDL, grain, diagram and acceptance checks (D22); Plotly dashboard with KPIs, four visuals and recommendations **[Altesse: confirm or edit]** |
 
 ## 9. AI-use note
 
 - **Melody:** drafted the ETL SQL and the technical report from the team's decisions and results. Claude Code was used in setting up the local PostgreSQL for testing the ETL.
-- **Noah:** **[Noah]**
+- **Noah:** Claude Code wrote `Cloud_Deployment/check_query.sql` and `load_to_neon.sh`, ran the load to Neon, drafted the architecture diagram and filled sections 4 to 6 from the results. Noah created the Neon project, took the pgAdmin backup, broke the table and ran the restore, and supplied the times and figures.
 - **Altesse:** **[Altesse]**
 
 ## Appendices
