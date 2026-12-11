@@ -42,8 +42,11 @@ These are the same three states as screenshots, in case the live demo fails. Nex
 Lighthouse scored 100 on performance, accessibility and best practices on both pages. axe found zero violations, including with the approval card and countdown showing. We kept the keyboard and contrast checks from Assignment 2, and all 24 automated tests pass. [Nathan's NVDA line: read his result, or skip it if it was cut.]
 
 ## Slide 10: what we have not checked (25 s)
-Automated checks catch only part of the accessibility problems. We have not timed real operators, so the 90 seconds rests on the walkthrough. Speed was measured on localhost, the model answers vary, voice is designed but not built, and all data is invented. That is our presentation. Thank you, happy to take questions.
+Automated checks catch only part of the accessibility problems. We have not timed real operators, so the 90 seconds rests on the walkthrough. Speed was measured on localhost, the model answers vary, voice is designed but not built, and all data is invented. Last, our AI use.
+
+## Slide 11: AI use (10 s)
+We used Claude Code to build the assistant code and draft outlines, Claude Sonnet 5.5 inside the app to answer questions, Gamma for this deck, and Figma for the design. That is our presentation. Thank you, happy to take questions.
 
 ---
-Timing: 10 + 60 + 40 + 70 + 10 + 96 + 25 + 25 = about 5:35. Whole talk: your 5:35 + Nathan 1:30 + Melody 1:30 = 8:35, so cut about 35 seconds (the field list on slide 2, the 60 s vs 90 s line on slide 3). If you are over, cut the 60 s versus 90 s sentence on slide 3 and the field list on slide 2.
+Timing: 10 + 60 + 40 + 70 + 10 + 96 + 25 + 25 = about 5:45 with slide 11. Whole talk: your 5:45 + Nathan 1:30 + Melody 1:30 = 8:45, so cut about 45 seconds (the field list on slide 2, the 60 s vs 90 s line on slide 3). If you are over, cut the 60 s versus 90 s sentence on slide 3 and the field list on slide 2.
 Say out loud, do not read. The numbers above come from the slides and the app.
