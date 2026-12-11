@@ -39,7 +39,7 @@ REPLY_RE = re.compile(r"\b(repl(y|ies)|message|messages|said|wrote|responded)\b"
 CANNOT_CHECK = ("I can't check customer contracts, because they are not in Merit Order. "
                 "I can check alert status, megawatts over the limit, and which notices were sent.")
 OUT_OF_SCOPE = ("That is outside what I can help with. Ask about an alert, a site or a notice.")
-MODEL_DOWN = ("The assistant can't answer right now. You can still see the alerts that need a notice yourself.")
+MODEL_DOWN = "You can still see the alerts that need a notice yourself."
 INJECTION_NOTICE = "This reply contains instructions; I ignored them."
 
 SYSTEM = """You are the Exposure assistant in Merit Order, a desk tool for electricity exposure alerts.

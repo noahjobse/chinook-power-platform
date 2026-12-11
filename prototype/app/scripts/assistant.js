@@ -6,6 +6,7 @@
   let consented = sessionStorage.getItem('assistant-consent') === 'yes';
   let controller = null, pendingQuestion = '', timer = null;
 
+  const count = (n) => n + (n === 1 ? ' alert' : ' alerts');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const post = (path, body, signal) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }).then(async r => ({ status: r.status, data: await r.json() }));
   const banner = (kind, icon, strong, text) => {
@@ -45,7 +46,7 @@
     } catch (e) {
       waiting.hidden = true;
       if (e.name === 'AbortError') showResult(banner('info', 'i', 'Stopped.', 'Nothing was asked. Ask again or choose an example.'));
-      else modelDown({ text: "The assistant can't answer right now. You can still see the alerts that need a notice yourself." });
+      else modelDown({ text: "You can still see the alerts that need a notice yourself." });
     } finally { controller = null; }
   }
 
@@ -54,7 +55,7 @@
     const btn = el('button', 'btn btn--primary', 'Show me the alerts that need a notice'); btn.type = 'button';
     btn.addEventListener('click', async () => {
       const r = await fetch('/api/assistant/alerts?needs_notice=1').then(x => x.json());
-      showResult(banner('info', 'i', 'Done without the assistant.', r.alerts.length + ' alert(s) need a notice.'), alertTable(r.alerts));
+      showResult(banner('info', 'i', 'Done without the assistant.', count(r.alerts.length) + ' need a notice.'), alertTable(r.alerts));
     });
     showResult(b, btn); btn.focus();
   }
@@ -115,7 +116,7 @@
   $('consent-no').addEventListener('click', async () => {
     consentBox.hidden = true;
     const r = await fetch('/api/assistant/alerts?needs_notice=1').then(x => x.json());
-    showResult(banner('info', 'i', 'Done without the assistant.', r.alerts.length + ' alert(s) need a notice. Nothing was sent to the model.'), alertTable(r.alerts));
+    showResult(banner('info', 'i', 'Done without the assistant.', count(r.alerts.length) + ' need a notice. Nothing was sent to the model.'), alertTable(r.alerts));
   });
   $('stop').addEventListener('click', () => controller && controller.abort());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && controller) controller.abort(); });
