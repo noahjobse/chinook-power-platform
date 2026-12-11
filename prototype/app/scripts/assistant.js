@@ -104,7 +104,7 @@
     undo.addEventListener('click', async () => {
       clearInterval(timer);
       const { status, data } = await post('/api/assistant/undo', { id: p.id });
-      card.replaceChildren(banner(status === 200 ? 'info' : 'error', status === 200 ? 'i' : '!', status === 200 ? 'Undone.' : 'Too late.', data.text));
+      card.replaceChildren(banner(status === 200 ? 'info' : 'error', status === 200 ? 'i' : '!', status === 200 ? 'Undone.' : 'Too late.', data.text.replace(/^(Undone|Too late)\.\s*/, '')));
       loadAlerts([p.alert_id]);
     });
   }
