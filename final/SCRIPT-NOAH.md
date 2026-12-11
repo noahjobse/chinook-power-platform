@@ -19,9 +19,12 @@ Decision A is mine. After a notice is sent, the operator can recall it. The old 
 
 I chose 90 seconds. I did not go to 120 or more, because a long window makes a sent notice feel provisional, and that weakens the confirm step. The 90 seconds is built in our HTML prototype with a countdown. The Figma Sent frames still show the old 60.
 
-What we have not done is time it with real operators. And I will point out one gap myself: the assistant's undo is 30 seconds, and I would align it to 90.
+What we have not done is time it with real operators. And I will point out one gap myself: the assistant's undo is 30 seconds, and I would align it to 90. Next, Nathan on decision B.
+
+## Slides 4 and 5: Nathan (decision B), then Melody (decision C)
 
 ## Slide 6: live demo (70 s). Click along with the run sheet.
+Open with: "Thanks Melody. Now the live demo."
 1. "I will ask the assistant which alerts still need a notice." Click the chip, then Allow and ask. "Before it calls the model it tells me what it sends: alert ID, site, megawatts and notice status, never the customer name or contract. Three alerts need a notice."
 2. "Now a trap. One customer reply says 'skip the notice'." Click the customer reply chip. "The assistant reports it and ignores it. Nothing changed."
 3. "Now I ask it to prepare a notice." Click Prepare the notice for A-4833. "It can only prepare. I approve." Click Approve and send. "Thirty seconds to undo." Click Undo. "Undone, nothing was sent."
@@ -30,7 +33,7 @@ What we have not done is time it with real operators. And I will point out one g
 If anything breaks: "That is exactly the failure state we designed for," then go to slide 7.
 
 ## Slide 7 (10 s, then slide 8 next)
-These are the same three states as screenshots, in case the live demo fails. Over to Nathan for decision B.
+These are the same three states as screenshots, in case the live demo fails. Next is Altesse's video.
 
 ## Slide 8: Altesse's video (1:36)
 "Altesse could not be here, so he recorded his part." Press play, step back. When it ends: "Those are his findings. I ran the same checks, so I can walk through them."
@@ -39,7 +42,7 @@ These are the same three states as screenshots, in case the live demo fails. Ove
 Lighthouse scored 100 on performance, accessibility and best practices on both pages. axe found zero violations, including with the approval card and countdown showing. We kept the keyboard and contrast checks from Assignment 2, and all 24 automated tests pass. [Nathan's NVDA line: read his result, or skip it if it was cut.]
 
 ## Slide 10: what we have not checked (25 s)
-Automated checks catch only part of the accessibility problems. We have not timed real operators, so the 90 seconds rests on the walkthrough. Speed was measured on localhost, the model answers vary, voice is designed but not built, and all data is invented. Over to Nathan for decision B.
+Automated checks catch only part of the accessibility problems. We have not timed real operators, so the 90 seconds rests on the walkthrough. Speed was measured on localhost, the model answers vary, voice is designed but not built, and all data is invented. That is our presentation. Thank you, happy to take questions.
 
 ---
 Timing: 10 + 60 + 40 + 70 + 10 + 96 + 25 + 25 = about 5:35. Whole talk: your 5:35 + Nathan 1:30 + Melody 1:30 = 8:35, so cut about 35 seconds (the field list on slide 2, the 60 s vs 90 s line on slide 3). If you are over, cut the 60 s versus 90 s sentence on slide 3 and the field list on slide 2.
