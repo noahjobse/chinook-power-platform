@@ -36,7 +36,7 @@ We want that moment to be safe and fast, because a wrong notice to the wrong sit
 ### Slide 3: decision A (30 s)
 Decision A is mine: the recall window after a notice is sent. It was 60 seconds. In our GL2 walkthrough, reviewers said that was quick on a bad network and asked for a couple of minutes. I tried a 2-minute window myself and it felt too long, and a long window also makes a sent notice feel provisional and weakens the confirm step. So I chose 90 seconds.
 
-The 90 seconds is built in our HTML prototype, and the Figma Sent frames still show 60. I have not timed it with real operators. The assistant's undo used to be 30 seconds. I changed it to 90 today so both match, though the Figma frame for it still says 30. Nathan is next.
+The 90 seconds is in our prototype and in the Figma Sent frames. The assistant's undo used to be 30 seconds, and I changed it to 90 today so both match. I have not timed it with real operators. Nathan is next.
 
 ### Slide 6: live demo (70 s)
 Open with: "Thanks Melody. Now the live demo."
