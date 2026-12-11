@@ -33,6 +33,19 @@ the whole team. The Firebase / Firestore side of the environment is below.
 
 The SDK was used instead of the Firebase console for all reads and writes, because it is scriptable and repeatable.
 
+### Firebase / Firestore (Melody)
+
+| Item | Value |
+|---|---|
+| Firebase project id | `chinook-power-g5` (display name "Chinook Power") |
+| Database | Cloud Firestore, Standard edition, `(default)` database in native mode, free tier |
+| Location | `northamerica-northeast1` (Montréal), the closest region to Calgary |
+| Provisioning | From the terminal with the Google Cloud CLI (`gcloud` 590.0.0): project, APIs, and database. Firebase was then added to the project once through the Firebase console. |
+| Client | Python 3.13 with the `firebase-admin` 7.7.0 SDK (`google-cloud-firestore` 2.34.1), in a virtual environment in `NoSQL_Prototype/.venv` |
+| Credentials | Application Default Credentials from a one-time `gcloud auth login --update-adc` browser sign-in, stored in the user's gcloud config folder outside the repo. No service-account key file exists (decision D17). |
+
+The SDK was used instead of the Firebase console for all reads and writes, because it is scriptable and repeatable.
+
 ## 2. Design choices: SQL, NoSQL, and JSONB
 
 _Owner: Noah (SQL + JSONB), Melody (NoSQL)._
@@ -61,6 +74,40 @@ data-relative reference (`max(reading_ts) - 30 days`) rather than `now()`, becau
 end 2025-12-31; anchoring to "today" would wrongly flag every contract. The JSONB populate strips null
 pricing keys so a FIXED document carries only `price_per_mwh` and a FLOATING one only its
 adder/floor/cap.
+
+### NoSQL: why Firestore holds the AESO price payloads (Melody)
+
+The document-shaped part of the domain is the raw AESO pool-price feed. Each hourly poll arrives as a
+self-contained payload that is written and read whole, has a repeating part (a forecast list) and a
+nested part (a metadata map), and changes shape between feed versions. Firestore keeps each payload
+exactly as it arrived, as a raw landing zone and event log, without a relational schema or a migration
+for every feed change. PostgreSQL keeps everything relational and money-bearing: customers, sites,
+contracts, meter readings, and exact `NUMERIC` prices. This is not a copy of a relational table: no
+Postgres table has this shape.
+
+**Implementation steps:**
+
+1. Provisioned the Google Cloud project, Firestore database, and Firebase from the terminal.
+2. Chose Google sign-in (Application Default Credentials) over a service-account key, so no secret
+   file exists to leak (D17).
+3. Wrote a deterministic generator (`seed.py`), so every run produces the same 60 documents and the
+   tests can compute expected answers in plain Python.
+4. Wrote the CRUD functions and two queries, each with pytest tests that run against throwaway
+   collections and delete them afterwards.
+5. Seeded the real `price_events` collection and recorded the output (Section 6).
+
+**Challenges:**
+
+- **Account setup could not all be done from the terminal.** Creating the project first failed with
+  "Callers must accept Terms of Service", and adding Firebase through its API was refused with a
+  permission error. Each needed one browser step: accepting the Google Cloud terms, then adding
+  Firebase to the existing project in the Firebase console.
+- **Money in a store with no decimal type.** Firestore numbers are floating point, which breaks the
+  team rule of `NUMERIC` money. Prices are rounded to cents, and these raw payloads are never used for
+  calculations; PostgreSQL holds the authoritative prices.
+- **Testing against a live database without touching real data.** Each test writes to its own
+  randomly named collection and deletes it afterwards, which was confirmed by listing the collections
+  after the test runs.
 
 ### NoSQL: why Firestore holds the AESO price payloads (Melody)
 
