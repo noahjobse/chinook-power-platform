@@ -285,7 +285,7 @@ site, such as our full hourly interval data (decision D13).
 |---|---|---|
 | Noah Jobse | Cloud and planning lead | Phase 4 plan and team briefs (D21); Neon project and deployment (loading the warehouse with `load_to_neon.sh`); check query and baseline; architecture diagram; pgAdmin backup, break and restore drill with the RTO/RPO log; report sections 4 to 6 |
 | Melody Shih | ETL and report lead | ETL SQL (`02_etl.sql`) and transformation log; ran the ETL twice and recorded row counts; ran the acceptance checks; technical report |
-| Altesse Imena | Warehouse and dashboard lead | Star schema DDL, grain, diagram and acceptance checks (D22); Plotly dashboard with KPIs, four visuals and recommendations **[Altesse: confirm or edit]** |
+| Altesse Imena | Warehouse and dashboard lead | Star schema DDL, grain, diagram and acceptance checks (D22); Plotly dashboard with KPIs, four visuals and recommendations |
 
 ## 9. AI-use note
 
