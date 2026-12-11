@@ -1,0 +1,900 @@
+{
+  "uid": "chinook-exposure",
+  "title": "Chinook Power: Exposure",
+  "description": "Where the wholesale-price exposure sits: fixed vs floating volume, a what-if margin curve, and the hourly load shape.",
+  "tags": [
+    "chinook",
+    "phase2"
+  ],
+  "timezone": "utc",
+  "editable": false,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "time": {
+    "from": "2025-01-01T00:00:00.000Z",
+    "to": "2025-12-31T23:59:59.000Z"
+  },
+  "refresh": "",
+  "fiscalYearStartMonth": 0,
+  "timepicker": {},
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "segment",
+        "label": "Segment",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "chinook-pg"
+        },
+        "query": "SELECT segment_code AS __value, description AS __text FROM segment ORDER BY 1",
+        "definition": "SELECT segment_code AS __value, description AS __text FROM segment ORDER BY 1",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "sort": 1
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Historical margin",
+      "type": "link",
+      "url": "/d/chinook-margin",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Exposure** = how much of our margin moves when the wholesale (AESO pool) price moves. Customers on **fixed** plans pay a locked price, so we carry the pool-price risk on that volume; **floating** plans pass the pool price through and earn a fixed adder (until a collar binds). The pool price is not ingested yet, so this dashboard shows *where* the exposure sits and a what-if curve, not live prices."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Sites on fixed plans (today)",
+      "description": "Sites whose current contract is on a fixed plan (view #7, as of today).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS value FROM v_active_contract_site WHERE plan_type = 'FIXED' AND segment_code IN ($segment)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Sites on floating plans (today)",
+      "description": "Sites whose current contract is on a floating plan (view #7, as of today).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS value FROM v_active_contract_site WHERE plan_type = 'FLOATING' AND segment_code IN ($segment)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          },
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Volume on fixed plans",
+      "description": "Share of consumed energy in the period billed at a fixed price: the volume exposed to pool-price risk.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(consumption_mwh) FILTER (WHERE plan_type = 'FIXED') / NULLIF(SUM(consumption_mwh), 0) AS value\nFROM mv_site_month_usage WHERE $__timeFilter(month) AND segment_code IN ($segment)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "unit": "percentunit",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Fixed-book break-even pool price",
+      "description": "Volume-weighted average fixed price. If the average pool price rises above this, the fixed book as a whole loses money (CAD/MWh).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(u.consumption_mwh * f.price_per_mwh) / NULLIF(SUM(u.consumption_mwh), 0) AS value\nFROM mv_site_month_usage u JOIN fixed_rate_plan f USING (rate_plan_id)\nWHERE $__timeFilter(u.month) AND u.segment_code IN ($segment)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "trend",
+      "title": "Gross margin vs wholesale price (what-if)",
+      "description": "Margin for the selected period if the wholesale price had been a flat $X/MWh all period. Fixed margin falls by its volume for every $1 rise; floating margin stays at the adder until the $200 cap on 'Float +12 collared' binds (above $188). Shown from $0 to $300; the AESO price can reach its $999.99 cap, where the fixed losses keep growing on the same straight line (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 16,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT g.p AS pool_price,\n       SUM(d.gross_margin) FILTER (WHERE d.plan_type = 'FIXED')    AS fixed,\n       SUM(d.gross_margin) FILTER (WHERE d.plan_type = 'FLOATING') AS floating,\n       SUM(d.gross_margin)                                         AS total\nFROM generate_series(0, 300, 10) AS g(p)\nCROSS JOIN LATERAL dash_margin_detail(g.p::numeric) AS d\nWHERE $__timeFilter(d.month) AND d.segment_code IN ($segment)\nGROUP BY g.p ORDER BY g.p"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "currencyUSD"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FIXED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FLOATING"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fixed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "floating"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "total"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pool_price"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "displayName",
+                "value": "Wholesale price ($/MWh)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "pool_price",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Fixed volume exposed",
+      "description": "Energy billed at a fixed price in the period (MWh).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(consumption_mwh) AS value FROM mv_site_month_usage\nWHERE plan_type = 'FIXED' AND $__timeFilter(month) AND segment_code IN ($segment)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "unit": "suffix: MWh",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Margin lost per +$10/MWh pool price",
+      "description": "Slope of the fixed line: each $10/MWh rise in the pool price cuts fixed-plan margin by 10 x the fixed volume (floating margin is unaffected below the cap) (CAD).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 12,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT -10 * SUM(consumption_mwh) AS value FROM mv_site_month_usage\nWHERE plan_type = 'FIXED' AND $__timeFilter(month) AND segment_code IN ($segment)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "unit": "currencyUSD",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Monthly volume by plan type",
+      "description": "Energy per month by plan type (MWh). The fixed (exposed) volume is largest in winter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT month::timestamptz AS time, plan_type AS metric, SUM(consumption_mwh) AS value\nFROM mv_site_month_usage WHERE $__timeFilter(month) AND segment_code IN ($segment)\nGROUP BY 1, 2 ORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "unit": "suffix: MWh"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FIXED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FLOATING"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fixed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "floating"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Average load by hour of day (UTC)",
+      "description": "Average demand in each hour of the day (MW = MWh per hour). Shown in UTC because the synthetic generator applies its daily load shape to UTC hours. Pool prices are highest at peak hours, so fixed-plan load in those hours is where real price risk would concentrate.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT lpad(utc_hour::text, 2, '0') || ':00' AS hour,\n       SUM(consumption_mwh) FILTER (WHERE plan_type = 'FIXED')    / COUNT(DISTINCT utc_day) AS fixed,\n       SUM(consumption_mwh) FILTER (WHERE plan_type = 'FLOATING') / COUNT(DISTINCT utc_day) AS floating\nFROM mv_plan_hour_usage WHERE $__timeFilter(utc_day) AND segment_code IN ($segment)\nGROUP BY utc_hour ORDER BY utc_hour"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "stacking": "normal"
+          },
+          "unit": "suffix: MW",
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FIXED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FLOATING"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fixed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "floating"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "hour",
+        "orientation": "vertical",
+        "stacking": "normal",
+        "showValue": "never",
+        "xTickLabelSpacing": 100,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Active contracts by rate plan (today)",
+      "description": "Current book from view #7: how many sites and contracts sit on each plan today.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT v.plan_type AS \"Plan type\", rp.plan_name AS \"Rate plan\",\n       COALESCE(v.price_per_mwh::text, '+' || v.adder_per_mwh::text) AS \"Price / adder\",\n       COUNT(*) AS \"Sites\", COUNT(DISTINCT v.contract_id) AS \"Contracts\"\nFROM v_active_contract_site v JOIN rate_plan rp USING (rate_plan_id)\nWHERE v.segment_code IN ($segment)\nGROUP BY v.plan_type, rp.plan_name, 3 ORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 12,
+      "type": "piechart",
+      "title": "Volume share by rate plan",
+      "description": "Share of consumed energy in the period by rate plan (MWh).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "chinook-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "chinook-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT rp.plan_name AS plan, SUM(u.consumption_mwh) AS volume\nFROM mv_site_month_usage u JOIN rate_plan rp USING (rate_plan_id)\nWHERE $__timeFilter(u.month) AND u.segment_code IN ($segment)\nGROUP BY rp.plan_name ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: MWh",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    }
+  ]
+}

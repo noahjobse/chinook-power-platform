@@ -1,0 +1,9 @@
+Demo video (DBAD 4000 Phase 2, Chinook Power, Group 5).
+
+Submitted to Brightspace as the file "DBAD4000-Phase2-Demo-Group5.mp4" (not committed to the repo
+due to size). ~5 min, narrated: a tour of the schema and sample data, several key SQL queries, the
+stored procedure + transaction (commit and rollback), the object-oriented / JSONB mapping with a
+query that reads inside the JSON, and the Grafana dashboards.
+
+The Firestore datastore (CRUD + queries) is covered in the implementation report, sections 4 and 6,
+including the actual terminal output.

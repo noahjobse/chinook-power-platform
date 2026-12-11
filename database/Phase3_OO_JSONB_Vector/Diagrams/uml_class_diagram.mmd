@@ -1,0 +1,73 @@
+---
+title: Chinook Power Phase 3 - support ticket class diagram
+---
+classDiagram
+    direction TB
+
+    class Customer {
+        +customer_id : BIGINT
+        +legal_name : TEXT
+        +billing_email : TEXT
+    }
+    class Site {
+        +site_id : BIGINT
+        +segment_code : TEXT
+        +city : TEXT
+    }
+    class Meter {
+        +meter_id : BIGINT
+        +meter_serial : TEXT
+    }
+
+    class Ticket {
+        <<abstract>>
+        +ticket_id : BIGINT
+        +ticket_type : TEXT
+        +status : OPEN | PENDING | RESOLVED
+        +subject : TEXT
+        +body : TEXT
+        +opened_at : TIMESTAMPTZ
+        +resolved_at : TIMESTAMPTZ
+        +embedding : vector, 384 dims
+        +priority()* TEXT
+        +resolve() Ticket
+    }
+    class BillingTicket {
+        +disputed_amount : NUMERIC 10,2
+        +invoice_ref : TEXT
+        +priority() TEXT
+    }
+    class OutageTicket {
+        +outage_cause : STORM | EQUIPMENT | PLANNED | UNKNOWN
+        +priority() TEXT
+    }
+    class MeterTicket {
+        +reading_issue : NOT_READ | WRONG_READING | INSTALL | ACCESS
+        +priority() TEXT
+    }
+
+    class TicketDetails {
+        <<JSONB ticket.details>>
+        +channel : phone | email | web | app
+        +theme : TEXT
+        +tags : TEXT[0..*]
+    }
+    class Interaction {
+        <<JSONB array element>>
+        +seq : INT
+        +by : customer | agent
+        +channel : TEXT
+        +at : TIMESTAMP
+    }
+
+    Ticket <|-- BillingTicket
+    Ticket <|-- OutageTicket
+    Ticket <|-- MeterTicket
+
+    Customer "1" --> "0..*" Ticket : raises
+    Customer "1" --> "0..*" Site : owns
+    Site "1" --> "0..*" Meter : has
+    OutageTicket "0..*" --> "1" Site : affects
+    MeterTicket "0..*" --> "1" Meter : concerns
+    Ticket "1" *-- "1" TicketDetails : details
+    TicketDetails "1" *-- "1..*" Interaction : interactions

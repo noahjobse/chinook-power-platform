@@ -1,0 +1,291 @@
+Pager usage is off.
+=== Setup: versions, rows, indexes ===
+                                                             version                                                              
+----------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg12+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+ pgvector_version 
+------------------
+ 0.8.7
+(1 row)
+
+ tickets | embedded | avg_norm 
+---------+----------+----------
+    2500 |     2500 |   1.0000
+(1 row)
+
+CREATE INDEX
+        index_name         |  size   
+---------------------------+---------
+ ticket_pkey               | 136 kB
+ idx_ticket_details_gin    | 2208 kB
+ idx_ticket_embedding_hnsw | 4040 kB
+ idx_ticket_body_fts       | 152 kB
+(4 rows)
+
+ ticket_heap_size 
+------------------
+ 4592 kB
+(1 row)
+
+--- HNSW build time (rebuild of idx_ticket_embedding_hnsw, m=16, ef_construction=64) ---
+Timing is on.
+REINDEX
+Time: 283.702 ms
+Timing is off.
+=== A. Five natural-language searches (top 5) ===
+--- c1: "customer disputing an unusually expensive winter electricity bill" ---
+ ticket_id | ticket_type |   theme   | distance |                                                                                             body                                                                                              
+-----------+-------------+-----------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      1959 | BILLING     | high_bill |    0.322 | I have been a customer for 10 years. Why has my power bill spiked over the winter when nothing changed in how we use electricity? Our usage history online looks flat, only the bill went up.
+      2351 | BILLING     | high_bill |    0.327 | Why has my power bill spiked over the winter when nothing changed in how we use electricity?
+      2159 | BILLING     | high_bill |    0.327 | Why has my power bill spiked over the winter when nothing changed in how we use electricity?
+      2004 | BILLING     | high_bill |    0.327 | Why has my power bill spiked over the winter when nothing changed in how we use electricity?
+      1635 | BILLING     | high_bill |    0.327 | Why has my power bill spiked over the winter when nothing changed in how we use electricity?
+(5 rows)
+
+--- c2: "no electricity since the storm brought the lines down" ---
+ ticket_id | ticket_type | theme | distance |                                              body                                               
+-----------+-------------+-------+----------+-------------------------------------------------------------------------------------------------
+       642 | OUTAGE      | storm |    0.226 | Quick question. After last night's storm a line is down near our property and we have no power.
+      1575 | OUTAGE      | storm |    0.233 | After last night's storm a line is down near our property and we have no power. Regards.
+      2229 | OUTAGE      | storm |    0.245 | After last night's storm a line is down near our property and we have no power.
+      2153 | OUTAGE      | storm |    0.245 | After last night's storm a line is down near our property and we have no power.
+      2008 | OUTAGE      | storm |    0.245 | After last night's storm a line is down near our property and we have no power.
+(5 rows)
+
+--- c3: "we keep getting estimated bills because nobody comes to read the meter" ---
+ ticket_id | ticket_type |  theme   | distance |                                                                  body                                                                  
+-----------+-------------+----------+----------+----------------------------------------------------------------------------------------------------------------------------------------
+       127 | METER       | not_read |    0.131 | It has been 8 months of estimated bills, when will someone actually read the meter? The estimates are much higher than our real usage.
+        88 | METER       | not_read |    0.131 | It has been 8 months of estimated bills, when will someone actually read the meter? The estimates are much higher than our real usage.
+      1214 | METER       | not_read |    0.135 | It has been 2 months of estimated bills, when will someone actually read the meter? The estimates are much higher than our real usage.
+      2189 | METER       | not_read |    0.135 | It has been 6 months of estimated bills, when will someone actually read the meter? The estimates are much higher than our real usage.
+       321 | METER       | not_read |    0.136 | Quick question. The bill keeps saying estimated reading, nobody has come to check the meter since November.
+(5 rows)
+
+--- c4: "penalty charged after the automatic bank payment did not go through" ---
+ ticket_id | ticket_type |  theme  | distance |                                                                                              body                                                                                               
+-----------+-------------+---------+----------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      1386 | BILLING     | autopay |    0.272 | Quick question. The automatic withdrawal bounced even though there was money in my account, and now there is a penalty. My bank confirmed the payment left my account. Thank you for your help.
+      1105 | BILLING     | autopay |    0.284 | Quick question. The automatic withdrawal bounced even though there was money in my account, and now there is a penalty. My bank confirmed the payment left my account.
+      2314 | BILLING     | autopay |    0.288 | The automatic withdrawal bounced even though there was money in my account, and now there is a penalty. My bank confirmed the payment left my account. Thank you for your help.
+      1569 | BILLING     | autopay |    0.291 | The automatic withdrawal bounced even though there was money in my account, and now there is a penalty. My bank confirmed the payment left my account.
+      1306 | BILLING     | autopay |    0.291 | The automatic withdrawal bounced even though there was money in my account, and now there is a penalty. My bank confirmed the payment left my account.
+(5 rows)
+
+--- c5: "how do I find out whether I am paying a fixed or a floating price" ---
+ ticket_id | ticket_type |     theme      | distance |                                                                            body                                                                            
+-----------+-------------+----------------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------
+      1009 | BILLING     | rate_confusion |    0.394 | To whom it may concern, I am on a floating rate and want to understand how the monthly price is calculated. I want to make sure I am on the cheapest plan.
+      2010 | BILLING     | rate_confusion |    0.407 | I am on a floating rate and want to understand how the monthly price is calculated. Email is the best way to reach me.
+      1176 | BILLING     | rate_confusion |    0.407 | I am on a floating rate and want to understand how the monthly price is calculated. Email is the best way to reach me.
+      1015 | BILLING     | rate_confusion |    0.407 | I am on a floating rate and want to understand how the monthly price is calculated. Email is the best way to reach me.
+       987 | BILLING     | rate_confusion |    0.413 | Hello, I am on a floating rate and want to understand how the monthly price is calculated. I want to make sure I am on the cheapest plan.
+(5 rows)
+
+--- precision@5 per search, and the average ---
+          label           | relevant_in_top5 | precision_at_5 
+--------------------------+------------------+----------------
+ AVERAGE                  |                  |           1.00
+ c1_expensive_winter_bill |                5 |           1.00
+ c2_storm_lines_down      |                5 |           1.00
+ c3_estimated_no_reading  |                5 |           1.00
+ c4_autopay_penalty       |                5 |           1.00
+ c5_fixed_vs_floating     |                5 |           1.00
+(6 rows)
+
+=== B. Vector + filter (METER, not resolved, details @> {"tags":["repeat"]}) ===
+--- B1. As the planner chooses ---
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.957..0.958 rows=10.00 loops=1)
+   Buffers: shared hit=663
+   InitPlan 1
+     ->  Index Scan using search_phrase_pkey on search_phrase (actual time=0.001..0.002 rows=1.00 loops=1)
+           Index Cond: (label = 'c3_estimated_no_reading'::text)
+           Index Searches: 1
+           Buffers: shared hit=2
+   ->  Sort (actual time=0.957..0.957 rows=10.00 loops=1)
+         Sort Key: ((ticket.embedding <=> (InitPlan 1).col1))
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=663
+         ->  Seq Scan on ticket (actual time=0.075..0.950 rows=61.00 loops=1)
+               Filter: ((status <> 'RESOLVED'::text) AND (details @> '{"tags": ["repeat"]}'::jsonb) AND (ticket_type = 'METER'::text))
+               Rows Removed by Filter: 2439
+               Buffers: shared hit=663
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.045 ms
+ Execution Time: 0.964 ms
+(19 rows)
+
+ ticket_id | status  |          tags          | distance |                                            body                                            
+-----------+---------+------------------------+----------+--------------------------------------------------------------------------------------------
+       321 | PENDING | ["repeat"]             |    0.136 | Quick question. The bill keeps saying estimated reading, nobody has come to check the mete
+      1841 | PENDING | ["vip", "repeat"]      |    0.140 | It has been 12 months of estimated bills, when will someone actually read the meter?
+      2455 | OPEN    | ["vip", "repeat"]      |    0.161 | Good morning, The bill keeps saying estimated reading, nobody has come to check the meter 
+       922 | OPEN    | ["repeat"]             |    0.161 | The bill keeps saying estimated reading, nobody has come to check the meter since January.
+       595 | OPEN    | ["vip", "repeat"]      |    0.176 | The bill keeps saying estimated reading, nobody has come to check the meter since November
+      1533 | OPEN    | ["repeat"]             |    0.185 | Hi there. It has been 5 months of estimated bills, when will someone actually read the met
+      2022 | PENDING | ["repeat", "urgent"]   |    0.191 | The bill keeps saying estimated reading, nobody has come to check the meter since March.
+      1898 | PENDING | ["repeat"]             |    0.194 | Second time contacting you about this. It has been 5 months of estimated bills, when will 
+      1129 | OPEN    | ["repeat", "callback"] |    0.213 | Second time contacting you about this. The bill keeps saying estimated reading, nobody has
+      1157 | PENDING | ["repeat", "callback"] |    0.231 | The meter reading on my bill is way higher than what the meter actually shows.
+(10 rows)
+
+--- B2. Same query with the HNSW index forced (no seq scan, no bitmap scan via the GIN index) ---
+BEGIN
+SET
+SET
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.090..0.110 rows=5.00 loops=1)
+   Buffers: shared hit=249
+   InitPlan 1
+     ->  Index Scan using search_phrase_pkey on search_phrase (actual time=0.002..0.002 rows=1.00 loops=1)
+           Index Cond: (label = 'c3_estimated_no_reading'::text)
+           Index Searches: 1
+           Buffers: shared hit=2
+   ->  Index Scan using idx_ticket_embedding_hnsw on ticket (actual time=0.090..0.110 rows=5.00 loops=1)
+         Order By: (embedding <=> (InitPlan 1).col1)
+         Filter: ((status <> 'RESOLVED'::text) AND (details @> '{"tags": ["repeat"]}'::jsonb) AND (ticket_type = 'METER'::text))
+         Rows Removed by Filter: 39
+         Index Searches: 1
+         Buffers: shared hit=249
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.028 ms
+ Execution Time: 0.115 ms
+(17 rows)
+
+ rows_returned_forced_index 
+----------------------------
+                          5
+(1 row)
+
+--- B3. Forced index + pgvector 0.8 iterative scan (keeps searching until LIMIT is met) ---
+SET
+ rows_returned_iterative_scan 
+------------------------------
+                           10
+(1 row)
+
+ROLLBACK
+=== C. Hybrid full-text + vector vs vector-only: "what is going on with invoice INV-57537" ===
+--- C0. The query as full-text lexemes, with their IDF weights ---
+ lexeme | tickets_containing | idf  
+--------+--------------------+------
+ -57537 |                  1 | 7.82
+ go     |                 54 | 3.84
+ inv    |                215 | 2.45
+ invoic |                252 | 2.29
+(4 rows)
+
+--- C1. Vector-only, top 5 (does any result cite INV-57537?) ---
+ ticket_id |      theme      | invoice_ref | cites_invoice | distance |                                            body                                            
+-----------+-----------------+-------------+---------------+----------+--------------------------------------------------------------------------------------------
+      2140 | disputed_charge | INV-67805   | f             |    0.226 | Second time contacting you about this. There is a charge on invoice INV-67805 I never agre
+       533 | disputed_charge | INV-74445   | f             |    0.240 | To whom it may concern, There is a charge on invoice INV-74445 I never agreed to and I wan
+      1482 | disputed_charge | INV-76215   | f             |    0.241 | Invoice INV-76215 bills me for a site I no longer occupy, the charge is wrong. Please send
+        82 | disputed_charge | INV-53288   | f             |    0.244 | There is a charge on invoice INV-53288 I never agreed to and I want it removed. I have att
+       727 | disputed_charge | INV-60548   | f             |    0.245 | Second time contacting you about this. There is a charge on invoice INV-60548 I never agre
+(5 rows)
+
+--- C1b. Where vector-only ranks the one ticket that cites INV-57537 ---
+ ticket_id | vector_only_rank 
+-----------+------------------
+        41 |               49
+(1 row)
+
+--- C2. Hybrid (IDF-weighted full-text + vector), top 5 ---
+ ticket_id | vector_similarity | fulltext_score | hybrid_score | cites_invoice |                                            body                                            
+-----------+-------------------+----------------+--------------+---------------+--------------------------------------------------------------------------------------------
+        41 |             0.709 |          1.000 |        0.855 | t             | Invoice INV-57537 bills me for a site I no longer occupy, the charge is wrong. Nobody expl
+      2140 |             0.774 |          0.378 |        0.576 | f             | Second time contacting you about this. There is a charge on invoice INV-67805 I never agre
+       533 |             0.760 |          0.378 |        0.569 | f             | To whom it may concern, There is a charge on invoice INV-74445 I never agreed to and I wan
+      1482 |             0.759 |          0.378 |        0.568 | f             | Invoice INV-76215 bills me for a site I no longer occupy, the charge is wrong. Please send
+        82 |             0.756 |          0.378 |        0.567 | f             | There is a charge on invoice INV-53288 I never agreed to and I want it removed. I have att
+(5 rows)
+
+=== D. With vs without the HNSW index (search c1, top 10) ===
+--- D1. With index (hnsw.ef_search = 40, the default) ---
+                                                QUERY PLAN                                                 
+-----------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.163..0.175 rows=10.00 loops=1)
+   Buffers: shared hit=231
+   InitPlan 1
+     ->  Index Scan using search_phrase_pkey on search_phrase (actual time=0.004..0.004 rows=1.00 loops=1)
+           Index Cond: (label = 'c1_expensive_winter_bill'::text)
+           Index Searches: 1
+           Buffers: shared hit=2
+   ->  Index Scan using idx_ticket_embedding_hnsw on ticket (actual time=0.162..0.174 rows=10.00 loops=1)
+         Order By: (embedding <=> (InitPlan 1).col1)
+         Index Searches: 1
+         Buffers: shared hit=231
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.050 ms
+ Execution Time: 0.183 ms
+(15 rows)
+
+--- D2. Without index (enable_indexscan = off -> exact scan) ---
+BEGIN
+SET
+                                             QUERY PLAN                                             
+----------------------------------------------------------------------------------------------------
+ Limit (actual time=2.217..2.218 rows=10.00 loops=1)
+   Buffers: shared hit=4749
+   InitPlan 1
+     ->  Bitmap Heap Scan on search_phrase (actual time=0.003..0.003 rows=1.00 loops=1)
+           Recheck Cond: (label = 'c1_expensive_winter_bill'::text)
+           Heap Blocks: exact=1
+           Buffers: shared hit=2
+           ->  Bitmap Index Scan on search_phrase_pkey (actual time=0.002..0.002 rows=1.00 loops=1)
+                 Index Cond: (label = 'c1_expensive_winter_bill'::text)
+                 Index Searches: 1
+                 Buffers: shared hit=1
+   ->  Sort (actual time=2.217..2.217 rows=10.00 loops=1)
+         Sort Key: ((ticket.embedding <=> (InitPlan 1).col1))
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=4749
+         ->  Seq Scan on ticket (actual time=0.015..2.108 rows=2500.00 loops=1)
+               Buffers: shared hit=4749
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.028 ms
+ Execution Time: 2.225 ms
+(21 rows)
+
+ROLLBACK
+--- D3. Top-10 overlap: with index (default and ef_search = 10) vs exact ---
+SELECT 10
+BEGIN
+SET
+SELECT 10
+COMMIT
+BEGIN
+SET
+SELECT 10
+COMMIT
+            run             | top10_matching_exact 
+----------------------------+----------------------
+ with index, ef_search = 40 |                   10
+ with index, ef_search = 10 |                   10
+(2 rows)
+
+ exact_top10 | in_index_top10_ef40 | in_index_top10_ef10 
+-------------+---------------------+---------------------
+         819 | t                   | t
+         890 | t                   | t
+        1245 | t                   | t
+        1474 | t                   | t
+        1635 | t                   | t
+        1959 | t                   | t
+        2004 | t                   | t
+        2159 | t                   | t
+        2238 | t                   | t
+        2351 | t                   | t
+(10 rows)
+

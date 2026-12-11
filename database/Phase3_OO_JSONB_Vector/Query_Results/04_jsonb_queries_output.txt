@@ -1,0 +1,318 @@
+-- Output of SQL_Scripts/04_jsonb_queries.sql
+-- Run on: PostgreSQL 18.4 (local, x86_64-windows), Phase 2 seed (700 sites) + 2,500 tickets from
+-- Embeddings/generate_tickets.py (seed 42). Statements were run one by one through psycopg and
+-- printed in psql style. This local build has no pgvector, so the embedding column was a real[]
+-- of 384 floats (same bytes per row as vector(384)). Nothing in this script reads the embedding.
+
+-- ============================================================================
+-- Phase 3 · Part B — JSONB (owner: Melody)
+-- Run after 01 (schema) and 02 (tickets). Output: Query_Results/04_jsonb_queries_output.txt
+--
+-- ticket.details holds the attributes that vary from ticket to ticket:
+--   { "channel": "phone" | "email" | "web" | "app",      -- how the ticket came in
+--     "theme":   "storm" | "high_bill" | ...,             -- generator sub-theme
+--     "tags":    ["urgent", "callback", ...],             -- open set, 0-2 per ticket
+--     "interactions": [                                    -- nested array of objects
+--        {"seq": 1, "by": "customer" | "agent", "channel": "...", "at": "2026-03-04T10:00"}, ...] }
+-- The GIN index idx_ticket_details_gin (default jsonb_ops) is created in 01.
+--
+-- Every statement here is read-only except 5, which runs inside a transaction that is
+-- rolled back, so this script can be rerun and does not change the data Parts C and D use.
+-- ============================================================================
+
+
+-- ----------------------------------------------------------------------------
+-- 1. CHECK constraint that validates the JSON.
+--    The rules: details is an object; "channel" is present and one of the four
+--    channels; "tags" is an array; "interactions" is a non-empty array; and every
+--    interaction has a numeric "seq" and a "by" of customer or agent.
+--    jsonb_path_exists is IMMUTABLE, so it is allowed inside a CHECK.
+-- ----------------------------------------------------------------------------
+ALTER TABLE ticket DROP CONSTRAINT IF EXISTS ticket_details_valid;
+
+ALTER TABLE
+
+ALTER TABLE ticket ADD CONSTRAINT ticket_details_valid CHECK (
+        jsonb_typeof(details) = 'object'
+    AND details->>'channel' IN ('phone', 'email', 'web', 'app')
+    AND jsonb_typeof(details->'tags') = 'array'
+    AND jsonb_typeof(details->'interactions') = 'array'
+    AND jsonb_array_length(details->'interactions') >= 1
+    -- no interaction may be missing "by", have another value, or lack a numeric "seq"
+    AND NOT jsonb_path_exists(details,
+          '$.interactions[*] ? (!exists(@.by) || !(@.by == "customer" || @.by == "agent")
+                                || !exists(@.seq) || @.seq.type() != "number")')
+);
+
+ALTER TABLE
+
+-- Proof the constraint bites: an interaction with by = "robot" is rejected.
+DO $$
+BEGIN
+    UPDATE ticket
+       SET details = jsonb_set(details, '{interactions,0,by}', '"robot"')
+     WHERE ticket_id = (SELECT min(ticket_id) FROM ticket);
+    RAISE NOTICE 'UNEXPECTED: invalid details were accepted';
+EXCEPTION WHEN check_violation THEN
+    RAISE NOTICE 'rejected as expected: %', SQLERRM;
+END $$;
+
+NOTICE:  rejected as expected: new row for relation "ticket" violates check constraint "ticket_details_valid"
+DO
+
+-- ----------------------------------------------------------------------------
+-- 2. Containment (@>).
+--    Request: "Show me the urgent tickets that were phoned in, highest priority first."
+--    Joins the ticket_triage view so the polymorphic priority (Part A) comes back too.
+-- ----------------------------------------------------------------------------
+SELECT count(*) AS urgent_phone_tickets
+FROM ticket
+WHERE details @> '{"channel": "phone", "tags": ["urgent"]}';
+
+ urgent_phone_tickets
+----------------------
+ 125                 
+(1 row)
+
+SELECT tr.ticket_id, tr.ticket_type, tr.priority, tr.status,
+       t.details->>'channel' AS channel,
+       t.details->'tags'     AS tags
+FROM ticket t
+JOIN ticket_triage tr USING (ticket_id)
+WHERE t.details @> '{"channel": "phone", "tags": ["urgent"]}'
+ORDER BY CASE tr.priority WHEN 'URGENT' THEN 1 WHEN 'HIGH' THEN 2
+                          WHEN 'MEDIUM' THEN 3 ELSE 4 END,
+         tr.ticket_id
+LIMIT 10;
+
+ ticket_id | ticket_type | priority |  status  | channel |          tags         
+-----------+-------------+----------+----------+---------+------------------------
+ 425       | OUTAGE      | URGENT   | OPEN     | phone   | ["urgent", "callback"]
+ 939       | OUTAGE      | URGENT   | RESOLVED | phone   | ["repeat", "urgent"]  
+ 1779      | OUTAGE      | URGENT   | OPEN     | phone   | ["urgent"]            
+ 1813      | OUTAGE      | URGENT   | RESOLVED | phone   | ["callback", "urgent"]
+ 2210      | OUTAGE      | URGENT   | PENDING  | phone   | ["urgent", "repeat"]  
+ 2441      | OUTAGE      | URGENT   | RESOLVED | phone   | ["urgent"]            
+ 533       | BILLING     | HIGH     | OPEN     | phone   | ["urgent"]            
+ 619       | BILLING     | HIGH     | RESOLVED | phone   | ["urgent"]            
+ 956       | BILLING     | HIGH     | RESOLVED | phone   | ["vip", "urgent"]     
+ 1018      | OUTAGE      | HIGH     | PENDING  | phone   | ["urgent", "repeat"]  
+(10 rows)
+
+-- ----------------------------------------------------------------------------
+-- 3. JSON path (@? to filter, jsonb_path_query to extract).
+--    Request: "Which escalated tickets has an agent already phoned, and when?"
+--    @? keeps tickets with at least one agent interaction by phone;
+--    jsonb_path_query returns each of those interactions as its own row.
+-- ----------------------------------------------------------------------------
+SELECT t.ticket_id, t.ticket_type, t.status,
+       call->>'seq' AS seq,
+       call->>'at'  AS called_at
+FROM ticket t,
+     jsonb_path_query(t.details,
+         '$.interactions[*] ? (@.by == "agent" && @.channel == "phone")') AS call
+WHERE t.details @> '{"tags": ["escalated"]}'
+  AND t.details @? '$.interactions[*] ? (@.by == "agent" && @.channel == "phone")'
+ORDER BY t.ticket_id, (call->>'seq')::int
+LIMIT 10;
+
+ ticket_id | ticket_type |  status  | seq |    called_at    
+-----------+-------------+----------+-----+------------------
+ 12        | METER       | PENDING  | 1   | 2026-10-07T07:00
+ 13        | OUTAGE      | PENDING  | 1   | 2026-01-24T12:00
+ 31        | BILLING     | RESOLVED | 1   | 2026-10-28T11:00
+ 31        | BILLING     | RESOLVED | 4   | 2026-11-01T14:00
+ 35        | METER       | PENDING  | 1   | 2026-08-30T05:00
+ 47        | OUTAGE      | OPEN     | 4   | 2026-02-18T04:00
+ 62        | OUTAGE      | PENDING  | 3   | 2026-08-22T00:00
+ 66        | BILLING     | OPEN     | 3   | 2026-09-08T17:00
+ 80        | BILLING     | RESOLVED | 3   | 2026-02-01T11:00
+ 102       | OUTAGE      | RESOLVED | 3   | 2026-04-25T06:00
+(10 rows)
+
+-- ----------------------------------------------------------------------------
+-- 4. JSON array -> rows, joined to a relational table.
+--    Request: "Which customers chase us the most? Count the times each customer
+--    contacted us (customer-side interactions) across all their tickets."
+--    jsonb_array_elements turns each interaction into a row; customer is relational.
+-- ----------------------------------------------------------------------------
+SELECT c.customer_id,
+       c.legal_name,
+       count(DISTINCT t.ticket_id)  AS tickets,
+       count(*)                     AS customer_contacts
+FROM ticket t
+CROSS JOIN LATERAL jsonb_array_elements(t.details->'interactions') AS i(interaction)
+JOIN customer c ON c.customer_id = t.customer_id
+WHERE i.interaction->>'by' = 'customer'
+GROUP BY c.customer_id, c.legal_name
+ORDER BY customer_contacts DESC, c.customer_id
+LIMIT 10;
+
+ customer_id |    legal_name   | tickets | customer_contacts
+-------------+-----------------+---------+-------------------
+ 149         | Customer 000149 | 8       | 19               
+ 486         | Customer 000486 | 10      | 19               
+ 96          | Customer 000096 | 9       | 18               
+ 44          | Customer 000044 | 9       | 16               
+ 219         | Customer 000219 | 8       | 16               
+ 252         | Customer 000252 | 8       | 16               
+ 336         | Customer 000336 | 9       | 16               
+ 415         | Customer 000415 | 10      | 16               
+ 123         | Customer 000123 | 8       | 15               
+ 173         | Customer 000173 | 8       | 15               
+(10 rows)
+
+-- ----------------------------------------------------------------------------
+-- 5. Update one nested value (jsonb_set).
+--    Request: "The agent has answered the most recent contact on the oldest open
+--    urgent ticket. Mark that interaction answered."
+--    Path {interactions,-1,answered}: -1 is the last element of the array;
+--    create_missing = true adds the "answered" key to that one nested object.
+--    Rolled back at the end so reruns (and Parts C/D) see the original data.
+-- ----------------------------------------------------------------------------
+BEGIN;
+
+BEGIN
+
+SELECT ticket_id, details->'interactions'->-1 AS last_interaction_before
+FROM ticket
+WHERE ticket_id = (SELECT min(ticket_id) FROM ticket
+                   WHERE status = 'OPEN' AND details @> '{"tags": ["urgent"]}');
+
+ ticket_id |                          last_interaction_before                          
+-----------+----------------------------------------------------------------------------
+ 45        | {"at": "2026-03-11T14:00", "by": "customer", "seq": 3, "channel": "email"}
+(1 row)
+
+UPDATE ticket
+   SET details = jsonb_set(details, '{interactions,-1,answered}', 'true', true)
+ WHERE ticket_id = (SELECT min(ticket_id) FROM ticket
+                    WHERE status = 'OPEN' AND details @> '{"tags": ["urgent"]}')
+RETURNING ticket_id, details->'interactions'->-1 AS last_interaction_after;
+
+ ticket_id |                                    last_interaction_after                                   
+-----------+----------------------------------------------------------------------------------------------
+ 45        | {"at": "2026-03-11T14:00", "by": "customer", "seq": 3, "channel": "email", "answered": true}
+(1 row)
+
+ROLLBACK;
+
+ROLLBACK
+
+-- ----------------------------------------------------------------------------
+-- 6. EXPLAIN for the containment query (2). Did the planner use the GIN index?
+--    6a: the plan the planner picks on its own.
+--    6b: the same query with index scans turned off, so the plan shows what a
+--        sequential scan would cost; comparing the two costs explains 6a's choice.
+--    6c: the same query against a jsonb_path_ops GIN index instead of the default
+--        jsonb_ops one (swapped inside a transaction, then rolled back), to show why
+--        6a has to recheck and discard rows.
+-- ----------------------------------------------------------------------------
+EXPLAIN (ANALYZE, BUFFERS, COSTS)
+SELECT ticket_id
+FROM ticket
+WHERE details @> '{"channel": "phone", "tags": ["urgent"]}';
+
+ QUERY PLAN
+------------------------------------------------------------
+Bitmap Heap Scan on ticket  (cost=43.81..288.88 rows=126 width=8) (actual time=0.176..0.510 rows=125.00 loops=1)
+  Recheck Cond: (details @> '{"tags": ["urgent"], "channel": "phone"}'::jsonb)
+  Rows Removed by Index Recheck: 186
+  Heap Blocks: exact=207
+  Buffers: shared hit=219
+  ->  Bitmap Index Scan on idx_ticket_details_gin  (cost=0.00..43.78 rows=126 width=0) (actual time=0.147..0.148 rows=314.00 loops=1)
+        Index Cond: (details @> '{"tags": ["urgent"], "channel": "phone"}'::jsonb)
+        Index Searches: 1
+        Buffers: shared hit=12
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.201 ms
+Execution Time: 0.534 ms
+(13 rows)
+
+SET enable_bitmapscan = off;
+
+SET
+
+SET enable_indexscan = off;
+
+SET
+
+EXPLAIN (ANALYZE, BUFFERS, COSTS)
+SELECT ticket_id
+FROM ticket
+WHERE details @> '{"channel": "phone", "tags": ["urgent"]}';
+
+ QUERY PLAN
+------------------------------------------------------------
+Seq Scan on ticket  (cost=0.00..360.25 rows=126 width=8) (actual time=0.009..1.581 rows=125.00 loops=1)
+  Filter: (details @> '{"tags": ["urgent"], "channel": "phone"}'::jsonb)
+  Rows Removed by Filter: 2375
+  Buffers: shared hit=329
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.115 ms
+Execution Time: 1.595 ms
+(8 rows)
+
+RESET enable_bitmapscan;
+
+RESET
+
+RESET enable_indexscan;
+
+RESET
+
+BEGIN;
+
+BEGIN
+
+DROP INDEX idx_ticket_details_gin;
+
+DROP INDEX
+
+CREATE INDEX idx_ticket_details_pathops ON ticket USING gin (details jsonb_path_ops);
+
+CREATE INDEX
+
+EXPLAIN (ANALYZE, BUFFERS, COSTS)
+SELECT ticket_id
+FROM ticket
+WHERE details @> '{"channel": "phone", "tags": ["urgent"]}';
+
+ QUERY PLAN
+------------------------------------------------------------
+Bitmap Heap Scan on ticket  (cost=22.17..267.25 rows=126 width=8) (actual time=0.082..0.245 rows=125.00 loops=1)
+  Recheck Cond: (details @> '{"tags": ["urgent"], "channel": "phone"}'::jsonb)
+  Heap Blocks: exact=106
+  Buffers: shared hit=111
+  ->  Bitmap Index Scan on idx_ticket_details_pathops  (cost=0.00..22.14 rows=126 width=0) (actual time=0.058..0.058 rows=125.00 loops=1)
+        Index Cond: (details @> '{"tags": ["urgent"], "channel": "phone"}'::jsonb)
+        Index Searches: 1
+        Buffers: shared hit=5
+Planning:
+  Buffers: shared hit=11
+Planning Time: 1.383 ms
+Execution Time: 0.273 ms
+(12 rows)
+
+SELECT pg_size_pretty(pg_relation_size('idx_ticket_details_pathops')) AS path_ops_index_size;
+
+ path_ops_index_size
+---------------------
+ 320 kB             
+(1 row)
+
+ROLLBACK;
+
+ROLLBACK
+
+-- Size of the table vs the GIN index, for the discussion.
+SELECT pg_size_pretty(pg_relation_size('ticket'))                AS table_size,
+       pg_size_pretty(pg_relation_size('idx_ticket_details_gin')) AS gin_index_size;
+
+ table_size | gin_index_size
+------------+----------------
+ 2632 kB    | 512 kB        
+(1 row)
+
