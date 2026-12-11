@@ -67,7 +67,7 @@ Then open <http://localhost:8100> (set `PORT` to change it).
 A live assistant on top of the same server: `prototype/app/assistant.html`. A real Claude call
 (`claude-sonnet-5-5`) answers questions about a small alerts table; every state change is decided in
 server code (`prototype/assistant.py`), not by the model: a notice needs operator approval and can be
-undone for 90 seconds, customer replies are fenced as untrusted text, and a model failure shows a
+undone for 30 seconds, customer replies are fenced as untrusted text, and a model failure shows a
 way forward.
 
     # one time: put your key in prototype/.env (gitignored): ANTHROPIC_API_KEY=...

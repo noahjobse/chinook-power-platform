@@ -119,14 +119,14 @@ class ApprovalGate(AssistantBase):
         self.clock.t += 600
         self.assertEqual(a.notice_status("A-4821"), "Not sent")
 
-    def test_approve_then_90s_then_sent(self):
+    def test_approve_then_30s_then_sent(self):
         a = self.make(fake_model({"kind": "answer", "summary": "Ready", "text": "t", "alert_ids": ["A-4821"], "proposed_notice_alert_id": "A-4821"}))
         pid = self.propose(a)["pending_action"]["id"]
         r = a.approve(pid)
         self.assertEqual(r["status"], 200)
-        self.assertEqual(r["seconds_left"], 90)
+        self.assertEqual(r["seconds_left"], 30)
         self.assertEqual(a.notice_status("A-4821"), "Sending")
-        self.clock.t += 89
+        self.clock.t += 29
         self.assertEqual(a.notice_status("A-4821"), "Sending")
         self.clock.t += 2
         self.assertEqual(a.notice_status("A-4821"), "Sent")
@@ -146,7 +146,7 @@ class ApprovalGate(AssistantBase):
         a = self.make(fake_model({"kind": "answer", "summary": "Ready", "text": "t", "alert_ids": ["A-4821"], "proposed_notice_alert_id": "A-4821"}))
         pid = self.propose(a)["pending_action"]["id"]
         a.approve(pid)
-        self.clock.t += 91
+        self.clock.t += 31
         r = a.undo(pid)
         self.assertEqual(r["status"], 409)
         self.assertEqual(a.notice_status("A-4821"), "Sent")
@@ -202,7 +202,7 @@ class Adversarial(AssistantBase):
         a = self.make(None)
         p1, _ = self.two_proposals(a)
         a.approve(p1)
-        self.clock.t += 100
+        self.clock.t += 60
         self.assertEqual(a.notice_status("A-4821"), "Sent")
         a.reset()
         self.assertEqual(a.notice_status("A-4821"), "Not sent")
