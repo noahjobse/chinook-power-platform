@@ -56,7 +56,7 @@ These screenshots show the same three states if the live demo fails. Next is Alt
 Lighthouse scored 100 on performance, accessibility and best practices on both pages. axe found zero violations, including with the approval card and countdown showing. We kept the keyboard and contrast checks from Assignment 2, and all 24 automated tests pass. Nathan ran a screen reader pass with NVDA: it announced the buttons, the checkbox and the error message.
 
 ### Slide 10: what we have not checked (25 s)
-We have not timed real operators, so the 90 seconds rests on the walkthrough. The NVDA pass also found two problems we have not fixed: the consent card's privacy explanation is not read aloud, and the results table cannot be navigated with the screen reader. Automated checks catch only part of the accessibility problems. Speed was measured on localhost, the model answers vary, voice is designed but not built, and all data is invented.
+We have not timed real operators, so the 90 seconds rests on the walkthrough. The NVDA pass found two problems. The consent card's privacy explanation was not read aloud, and I fixed that today by linking it to the buttons. The results table could not be navigated with the screen reader, and that one is still open. Automated checks catch only part of the accessibility problems. Speed was measured on localhost, the model answers vary, voice is designed but not built, and all data is invented.
 
 ### Slide 11: AI use (10 s)
 We used Claude Code to build the assistant code and draft outlines, Claude Sonnet 5.5 inside the app to answer questions, Gamma for this deck, and Figma for the design. That is our presentation. Thank you, happy to take questions.
