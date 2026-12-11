@@ -168,6 +168,9 @@ phase.
 Dashboards and business insights built on queries #5 and #7 (Altesse): see
 [`DASHBOARDS.md`](DASHBOARDS.md), with screenshots in `screenshots/dashboard_*.png`.
 
+Dashboards and business insights built on queries #5 and #7 (Altesse): see
+[`DASHBOARDS.md`](DASHBOARDS.md), with screenshots in `screenshots/dashboard_*.png`.
+
 ## 4. Firestore datastore
 
 _Owner: Melody._ Code and full notes in `../NoSQL_Prototype/` (`seed.py`, `crud.py`, `queries.py`,
