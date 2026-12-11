@@ -32,5 +32,4 @@ We enforce this in the server code, not in the AI's prompt, so the model cannot 
 
 One limit: we tried the model on about a dozen prompts, so we have not tested it at scale.
 
-NVDA: I ran a keyboard-only screen reader pass. NVDA read the example chips as buttons, recognized the model-down checkbox, and announced the error message aloud. I could not verify the consent card or the filtered-list button, so those are listed as not verified on slide 10.
-[Nathan: change this to what you actually found. Altesse's video says you cover your NVDA pass.]
+NVDA: I also ran a screen reader pass with NVDA. It read the example chips as buttons, recognized the model-down checkbox, and announced the error message aloud when the model was down. I could not verify the consent card or the filtered-list button on my machine, so those are listed as not verified on slide 10.
