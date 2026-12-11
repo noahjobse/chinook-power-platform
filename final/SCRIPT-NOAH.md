@@ -34,7 +34,7 @@ The operator can dismiss an alert and record why, or escalate it by sending that
 We want that moment to be safe and fast, because a wrong notice to the wrong site is costly. So every screen is about preventing mistakes: hints, clear errors, a recall after sending, and this week an assistant that answers questions but can never send anything itself.
 
 ### Slide 3: decision A (30 s)
-Decision A is mine: the recall window after a notice is sent. It was 60 seconds. In our GL2 walkthrough, reviewers said that was quick on a bad network and asked for a couple of minutes. I chose 90 seconds, not 120 or more, because a long window makes a sent notice feel provisional and weakens the confirm step.
+Decision A is mine: the recall window after a notice is sent. It was 60 seconds. In our GL2 walkthrough, reviewers said that was quick on a bad network and asked for a couple of minutes. I tried a 2-minute window myself and it felt too long, and a long window also makes a sent notice feel provisional and weakens the confirm step. So I chose 90 seconds.
 
 The 90 seconds is built in our HTML prototype, and the Figma Sent frames still show 60. I have not timed it with real operators. And the assistant's undo is only 30 seconds, which I would align to 90. Nathan is next.
 
