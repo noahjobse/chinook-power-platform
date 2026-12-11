@@ -29,9 +29,18 @@ What we have not done is time it with real operators. And I will point out one g
 
 If anything breaks: "That is exactly the failure state we designed for," then go to slide 7.
 
-## Slide 7 (10 s)
+## Slide 7 (10 s, then slide 8 next)
 These are the same three states as screenshots, in case the live demo fails. Over to Nathan for decision B.
 
+## Slide 8: Altesse's video (1:36)
+"Altesse could not be here, so he recorded his part." Press play, step back. When it ends: "Those are his findings. I ran the same checks, so I can walk through them."
+
+## Slide 9: quality evidence (25 s)
+Lighthouse scored 100 on performance, accessibility and best practices on both pages. axe found zero violations, including with the approval card and countdown showing. We kept the keyboard and contrast checks from Assignment 2, and all 24 automated tests pass. [Nathan's NVDA line: read his result, or skip it if it was cut.]
+
+## Slide 10: what we have not checked (25 s)
+Automated checks catch only part of the accessibility problems. We have not timed real operators, so the 90 seconds rests on the walkthrough. Speed was measured on localhost, the model answers vary, voice is designed but not built, and all data is invented. Over to Nathan for decision B.
+
 ---
-Timing: 10 + 60 + 40 + 70 + 10 = about 3:10. If you are over, cut the 60 s versus 90 s sentence on slide 3 and the field list on slide 2.
+Timing: 10 + 60 + 40 + 70 + 10 + 96 + 25 + 25 = about 5:35. Whole talk: your 5:35 + Nathan 1:30 + Melody 1:30 = 8:35, so cut about 35 seconds (the field list on slide 2, the 60 s vs 90 s line on slide 3). If you are over, cut the 60 s versus 90 s sentence on slide 3 and the field list on slide 2.
 Say out loud, do not read. The numbers above come from the slides and the app.
