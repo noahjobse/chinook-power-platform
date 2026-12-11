@@ -2,7 +2,7 @@
 
 Standard library only. The model (Claude) only reads data and writes an answer. Everything that
 changes state (a notice) is decided here, in code: a notice needs the operator's approval and
-can be undone for 30 seconds. The model cannot approve, send, resolve or skip anything.
+can be undone for 90 seconds. The model cannot approve, send, resolve or skip anything.
 
 Invented (synthetic) data only. The API key is read from prototype/.env or the environment
 and is never logged or returned.
@@ -17,7 +17,7 @@ import urllib.request
 import uuid
 
 MODEL = "claude-sonnet-5-5"
-UNDO_SECONDS = 30
+UNDO_SECONDS = 90
 API_URL = "https://api.anthropic.com/v1/messages"
 
 SEED = [  # alert_id, site_id, business, mw_over, notice_status, customer_reply

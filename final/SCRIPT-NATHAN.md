@@ -22,7 +22,7 @@ Q&A: each person answers questions on their own slide. Quality questions (Lighth
 ## NATHAN (slide 4, about 1:15)
 
 ### Slide 4: decision B, approve first and never obey customer text
-Decision B is about what an AI assistant is allowed to do. Our assistant can answer questions about the alerts, but it can never send a notice on its own. It can only prepare one. The operator has to approve it, and then has 30 seconds to undo it.
+Decision B is about what an AI assistant is allowed to do. Our assistant can answer questions about the alerts, but it can never send a notice on its own. It can only prepare one. The operator has to approve it, and then has 90 seconds to undo it.
 
 This came from my review of Lab 4, where I asked for approve-first. A wrong notice to the wrong site is costly, and an AI should not make that call alone.
 

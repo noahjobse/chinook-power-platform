@@ -7,7 +7,7 @@
 | Lighthouse: Best practices | 100 | 100 |
 | LCP / TBT / CLS | 0.3 s / 0 ms / 0 | 0.3 s / 0 ms / 0 |
 | axe-core 4.10.2, violations | 0 (33 checks passed) | 0 (38 passed, first screen; 41 passed with the approval card and with the countdown running) |
-| Automated tests (`python3 -m unittest discover -s tests`) | | 24 pass: consent, data minimisation, model-down path, approval gate, 30 s undo, injected reply cannot act, reset |
+| Automated tests (`python3 -m unittest discover -s tests`) | | 24 pass: consent, data minimisation, model-down path, approval gate, 90 s undo, injected reply cannot act, reset |
 | NVDA pass | | pending: Nathan |
 
 Live checks in a real browser with the real model (claude-sonnet-5-5): answer + table; injected customer reply flagged and ignored, notice status unchanged; prepare, approve, countdown, Sent after 31 s; approve then Undo; "simulate model down" with the filtered-list fallback.

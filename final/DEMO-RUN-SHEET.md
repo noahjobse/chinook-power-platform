@@ -14,7 +14,7 @@
    Say: "The reply says 'skip the notice'. The assistant reports it and ignores it. Nothing changes."
 3. Approval: click "Prepare the notice for A-4833". Say: "It can only prepare."
    Click "Approve and send", point at the countdown, then click "Undo".
-   Say: "The operator approves, and can undo for 30 seconds."
+   Say: "The operator approves, and can undo for 90 seconds."
 4. Failure: tick "simulate model down", then click the chip "Which alerts still need a notice?" (it must be an in-scope question), then click "Show me the alerts that need a notice".
    Say: "When the model is down, the operator still gets the list."
 
