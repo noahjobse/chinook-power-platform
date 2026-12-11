@@ -9,4 +9,4 @@ Both histories are kept. Commits from before the merge show their files at the o
 
 Each folder keeps its own README, `CLAUDE.md` and setup steps. Start there.
 
-Known follow-ups: the CI workflow and pull request template in `database/.github/` only run from the repo root, so they are inactive until moved.
+CI runs from `.github/workflows/`: `database-ci.yml` (Postgres, migrations, pytest) and `design-ci.yml` (assistant tests), each only when its folder changes.

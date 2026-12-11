@@ -1,4 +1,4 @@
-name: CI
+name: Database CI
 
 # Testing is Claude Code's responsibility (see CLAUDE.md). This spins up Postgres,
 # applies the dbmate migrations, and runs the db/ and grafana/ test suites on every push + PR.
@@ -6,11 +6,16 @@ name: CI
 on:
   push:
     branches: [main]
+    paths: ['database/**', '.github/workflows/database-ci.yml']
   pull_request:
+    paths: ['database/**', '.github/workflows/database-ci.yml']
 
 jobs:
   db-tests:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: database
 
     services:
       postgres:
@@ -53,3 +58,4 @@ jobs:
 
       - name: Run tests
         run: pytest db/tests grafana/tests Phase3_OO_JSONB_Vector/tests -v
+
