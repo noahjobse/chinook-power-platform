@@ -67,10 +67,10 @@
 
       <section id="consent" class="banner banner--info" hidden aria-labelledby="consent-title" style="display:block;">
         <p class="t-body" id="consent-title"><strong>Before I ask the model</strong></p>
-        <p class="t-body">To answer, I send the model: alert ID, site ID, megawatts over the limit, and notice status. I never send customer name, contact email or contract. It is kept for 30 days.</p>
+        <p class="t-body" id="consent-body">To answer, I send the model: alert ID, site ID, megawatts over the limit, and notice status. I never send customer name, contact email or contract. It is kept for 30 days.</p>
         <div class="actions" style="margin-top:12px;">
-          <button class="btn btn--primary" id="consent-yes" type="button">Allow and ask</button>
-          <button class="btn btn--secondary" id="consent-no" type="button">Show me the filtered list myself</button>
+          <button class="btn btn--primary" id="consent-yes" type="button" aria-describedby="consent-body">Allow and ask</button>
+          <button class="btn btn--secondary" id="consent-no" type="button" aria-describedby="consent-body">Show me the filtered list myself</button>
         </div>
       </section>
 
