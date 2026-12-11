@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-07f / D-07f / Recall failed — Merit Order</title>
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="../styles/base.css">
+<link rel="stylesheet" href="../styles/components.css">
+</head>
+<body>
+<main class="frame">
+<header class="stack" style="gap:8px;">
+  <p class="eyebrow">Merit Order · Desk Operator</p>
+  <h1 class="t-heading-l">Send curtailment notice</h1>
+  <p class="t-body t-secondary">Recall failed — the notice is still sent</p>
+</header>
+
+<div class="layout">
+  <aside class="alert-card"><h2 class="t-heading-m">Action record</h2><p class="t-body"><strong>Notice sent</strong></p><p class="t-body t-secondary">Recall attempted, not completed</p><p class="t-body t-secondary">Business: Northside Logistics Ltd</p><p class="t-body t-secondary">Site: S-203 · Alert A-4821</p><p class="t-body t-secondary">Record: CO-2026-1048</p></aside>
+  <section class="panel stack">
+    <div class="banner banner--error" role="alert"><span class="banner__icon" aria-hidden="true">!</span><div><p class="t-body"><strong>Recall failed</strong></p><p class="t-body">The recall window closed before the recall could complete. The notice was not recalled and remains sent to the business.</p></div></div>
+    <p class="t-body t-secondary">The attempt is logged in the action record. If this notice went to the wrong business, raise it with your supervisor to contact the customer directly.</p>
+    <div class="actions"><a class="btn btn--secondary" href="01-alert-escalate.html">Back to queue</a></div>
+  </section>
+</div>
+
+<footer style="margin-top:32px;padding-top:16px;border-top:1px solid #CBD5E1;">
+  <p class="t-label t-secondary">Demo data only · Alert A-4821 · Site S-203</p>
+  <nav aria-label="Prototype state navigation" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="01-alert-escalate.html">01 Alert</a><a href="02-compose-empty.html">02 Empty</a>
+    <a href="03-compose-typing.html">03 Filled</a><a href="04-confirm.html">04 Confirm</a>
+    <a href="05-sending.html">05 Sending</a><a href="06-error.html">06 Error</a>
+    <a href="07-sent.html">07 Sent</a><a href="07-recall-failed.html">07f Recall failed</a><a href="08-recalled.html">08 Recalled</a>
+  </nav>
+</footer>
+</main>
+</body>
+</html>

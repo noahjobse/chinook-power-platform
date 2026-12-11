@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-07 / D-07 / Sent with recall countdown — Merit Order</title>
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="../styles/base.css">
+<link rel="stylesheet" href="../styles/components.css">
+</head>
+<body>
+<main class="frame">
+<header class="stack" style="gap:8px;">
+  <p class="eyebrow">Merit Order · Desk Operator</p>
+  <h1 class="t-heading-l">Send curtailment notice</h1>
+  <p class="t-body t-secondary">Complete — sent successfully, 90-second recall window</p>
+</header>
+
+<div class="layout">
+  <aside class="alert-card"><h2 class="t-heading-m">Action record</h2><p class="t-body"><strong>Notice sent</strong></p><p class="t-body t-secondary">Business: Northside Logistics Ltd</p><p class="t-body t-secondary">Site: S-203 · Alert A-4821</p><p class="t-body t-secondary">Record: CO-2026-1048</p></aside>
+  <section class="panel stack">
+    <div class="banner banner--success" role="status"><span class="banner__icon" aria-hidden="true">✓</span><p class="t-body"><strong>Sent:</strong> Curtailment notice sent to Northside Logistics Ltd.</p></div>
+
+    <!-- Recall window (A3 feature, F-09): mode = "Recall window open"; indicator = the mm:ss countdown -->
+    <div class="banner banner--recall" id="recall-banner" role="group" aria-label="Recall window">
+      <span class="banner__icon" aria-hidden="true">!</span>
+      <div>
+        <p class="t-body"><strong>Recall window open</strong></p>
+        <p class="t-body" id="recall-banner-body">Recall this notice before the countdown reaches zero.</p>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <span class="recall-countdown" id="countdown">
+        <span class="recall-countdown__time" id="countdown-time" aria-hidden="true">1:30</span>
+        <span class="recall-countdown__label" id="countdown-label">left to recall</span>
+      </span>
+      <div class="actions">
+        <button class="btn btn--secondary" id="recall-button" type="button">
+          <span class="spinner" aria-hidden="true"></span><span class="btn__label">Recall notice</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="t-body t-secondary">Both the send and any recall are logged in the action record.</p>
+    <!-- polite live region: announces milestones only, never every second -->
+    <p id="recall-announce" class="visually-hidden" role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+<footer style="margin-top:32px;padding-top:16px;border-top:1px solid #CBD5E1;">
+  <p class="t-label t-secondary">Demo data only · Alert A-4821 · Site S-203 · add ?t=10 to the URL to watch it expire quickly</p>
+  <nav aria-label="Prototype state navigation" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="01-alert-escalate.html">01 Alert</a><a href="02-compose-empty.html">02 Empty</a>
+    <a href="03-compose-typing.html">03 Filled</a><a href="04-confirm.html">04 Confirm</a>
+    <a href="05-sending.html">05 Sending</a><a href="06-error.html">06 Error</a>
+    <a href="07-sent.html">07 Sent</a><a href="07-recall-failed.html">07f Recall failed</a><a href="08-recalled.html">08 Recalled</a>
+  </nav>
+</footer>
+</main>
+
+<script>
+// Recall countdown feature (A3, GL2 finding F-09). 90-second window, clear mm:ss.
+(function () {
+  var DURATION = parseInt(new URLSearchParams(location.search).get('t'), 10) || 90; // ?t=N for quick testing
+  var EXPIRING = 20;                     // last 20s = "expiring soon"
+  var remaining = DURATION;
+  var timeEl   = document.getElementById('countdown-time');
+  var labelEl  = document.getElementById('countdown-label');
+  var chip     = document.getElementById('countdown');
+  var bannerBody = document.getElementById('recall-banner-body');
+  var bannerTitle = document.querySelector('#recall-banner strong');
+  var btn      = document.getElementById('recall-button');
+  var live     = document.getElementById('recall-announce');
+  if (!timeEl) return;
+
+  function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function announce(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 60); }
+
+  var guard = true; // Guard: warn if the operator leaves while the window is open (ability to recall is lost)
+  window.addEventListener('beforeunload', function (e) { if (guard) { e.preventDefault(); e.returnValue = ''; } });
+
+  timeEl.textContent = fmt(remaining);
+  announce('Recall window open. ' + DURATION + ' seconds to recall this notice.');
+
+  var tick = setInterval(function () {
+    remaining -= 1;
+    timeEl.textContent = fmt(Math.max(remaining, 0));
+    if (remaining === EXPIRING) {                 // -> expiring soon
+      chip.classList.add('is-expiring');
+      labelEl.textContent = 'left — hurry';
+      announce('20 seconds left to recall.');
+    }
+    if (remaining <= 0) {                          // -> window expired
+      clearInterval(tick); guard = false;
+      chip.classList.remove('is-expiring'); chip.classList.add('is-expired');
+      timeEl.textContent = '0:00'; labelEl.textContent = 'window closed';
+      bannerTitle.textContent = 'Recall window closed';
+      bannerBody.textContent = 'This notice can no longer be recalled.';
+      btn.disabled = true; btn.querySelector('.btn__label').textContent = 'Recall window closed';
+      announce('Recall window closed. This notice can no longer be recalled.');
+    }
+  }, 1000);
+
+  btn.addEventListener('click', function () {       // -> recalling -> recalled
+    if (btn.disabled) return;
+    guard = false; clearInterval(tick);
+    btn.classList.add('is-loading'); btn.disabled = true;
+    btn.querySelector('.btn__label').textContent = 'Recalling';
+    announce('Recalling the notice.');
+    setTimeout(function () { window.location.href = '08-recalled.html'; }, 900);
+  });
+})();
+</script>
+</body>
+</html>

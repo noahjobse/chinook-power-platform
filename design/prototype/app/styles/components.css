@@ -1,0 +1,123 @@
+/* Components with state variants. Each maps to one Figma component in the build sheet.
+   States come from real CSS states (:hover, :focus-visible, :disabled) plus explicit
+   classes (.is-loading, .is-error) so the port can read every variant. */
+
+/* ---- layout shell: adapts, does not just shrink (desktop two-col, mobile one-col) ---- */
+.frame { max-width: 1440px; margin: 0 auto; padding: var(--space-6); }
+.frame--mobile { max-width: 390px; }
+.layout { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: 360px 1fr; align-items: start; }
+}
+
+.panel {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+}
+
+/* ---- 1/2 Button ---- */
+.btn {
+  font: inherit; font-weight: 600;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm); border: 1px solid transparent;
+  cursor: pointer;
+}
+.btn--primary { background: var(--action-primary); color: var(--text-on-action); }
+.btn--primary:hover { background: var(--action-primary-hover); }
+.btn--secondary { background: var(--surface-page); color: var(--text-primary); border-color: var(--border-control); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.btn.is-loading { pointer-events: none; }
+.btn .spinner { display: none; }
+.btn.is-loading .spinner { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--radius-full); animation: spin .7s linear infinite; }
+.btn.is-loading .btn__label::after { content: "…"; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- 3/4 Field (text input + textarea) ---- */
+.field { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.field__label { font-size: 14px; line-height: 20px; font-weight: 500; }
+.field__control {
+  font: inherit; padding: var(--space-3);
+  border: 1px solid var(--border-control); border-radius: var(--radius-sm);
+  background: var(--surface-page); color: var(--text-primary);
+}
+textarea.field__control { min-height: 96px; resize: vertical; }
+.field__control:disabled { background: var(--surface-raised); opacity: .7; }
+/* Read-only prefilled fields read as locked, so the empty required fields stand out (GL2 F-06) */
+.field__control[readonly] { background: var(--surface-raised); color: var(--text-secondary); }
+.field__help { font-size: 14px; line-height: 20px; color: var(--text-secondary); }
+/* error variant: red + icon + word, never colour alone */
+.field.is-error .field__control { border-color: var(--feedback-error); border-width: 2px; }
+.field__error { display: none; align-items: center; gap: var(--space-1); color: var(--feedback-error); font-size: 14px; font-weight: 500; }
+.field.is-error .field__error { display: flex; }
+
+/* ---- 5 Status banner (info/success/error/recall) ---- */
+.banner { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); border: 1px solid; }
+.banner__icon { flex: 0 0 auto; font-weight: 700; }
+.banner--info    { border-color: var(--border-control); background: var(--surface-raised); }
+.banner--success { border-color: var(--feedback-success); color: var(--feedback-success-strong); background: var(--feedback-success-bg); }
+.banner--error   { border-color: var(--feedback-error);   color: var(--feedback-error-strong);   background: var(--feedback-error-bg); }
+.banner--recall  { border-color: var(--feedback-recall);  color: var(--feedback-recall-strong);  background: var(--feedback-recall-bg); }
+
+/* ---- 7 Alert card ---- */
+.alert-card { border: 1px solid var(--border-control); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-2); }
+
+/* ---- 8 Required marker (word + asterisk, not colour) ---- */
+.required { font-size: 12px; font-weight: 600; color: var(--feedback-error); }
+.required::before { content: "* "; }
+
+/* ---- 9 Recall countdown chip ---- */
+.recall-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--feedback-recall); color: var(--feedback-recall); font-weight: 600; font-size: 14px; }
+
+/* ---- Recall countdown (A3 feature, GL2 finding F-09): a clear mm:ss window ---- */
+.recall-countdown { display: inline-flex; align-items: baseline; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); border: 2px solid var(--feedback-recall); background: var(--feedback-recall-bg); color: var(--feedback-recall-strong); }
+.recall-countdown__time { font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.recall-countdown__label { font-size: 14px; font-weight: 600; }
+/* expiring soon (last 20s): escalate to the error colour + a slow pulse (not colour alone — the label text also changes) */
+.recall-countdown.is-expiring { border-color: var(--feedback-error); background: var(--feedback-error-bg); color: var(--feedback-error-strong); animation: recall-pulse 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .recall-countdown.is-expiring { animation: none; } }
+@keyframes recall-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* expired: neutral/locked look */
+.recall-countdown.is-expired { border-color: var(--border-control); background: var(--surface-raised); color: var(--text-secondary); }
+
+/* ---- 10 Icon button (always needs aria-label) ---- */
+.icon-btn { font: inherit; background: none; border: 1px solid transparent; border-radius: var(--radius-sm); padding: var(--space-2); cursor: pointer; line-height: 1; }
+.icon-btn:hover { background: var(--surface-raised); }
+
+/* ---- 6 Confirm dialog ----
+   Built on the native <dialog> element so focus trap, Esc-to-close and the inert
+   background come for free (accessible by default). Markup shape:
+     <dialog class="dialog" open>
+       <h2 class="dialog__title t-heading-m">Send to Northside Logistics at S-203?</h2>
+       <p class="dialog__body t-body">This notice goes to the business. You have 60s to recall it.</p>
+       <div class="dialog__actions">
+         <button class="btn btn--secondary">Cancel</button>
+         <button class="btn btn--primary">Confirm send</button>
+       </div>
+     </dialog>
+   In the live app open it with dialog.showModal(); for a static Figma frame leave `open`. */
+dialog.dialog {
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  max-width: 420px; width: calc(100% - var(--space-8));
+  color: var(--text-primary); background: var(--surface-page);
+}
+dialog.dialog::backdrop { background: rgba(20, 24, 31, .5); }
+.dialog__title { margin: 0 0 var(--space-3); }
+.dialog__body  { margin: 0 0 var(--space-6); }
+.dialog__actions { display: flex; gap: var(--space-3); justify-content: flex-end; }
+
+/* ---- layout helpers used by the screens ---- */
+.stack   { display: grid; gap: var(--space-4); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.eyebrow { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-secondary); margin: 0; }
+
+/* ---- exposure meter (graphic; give it role="img" + aria-label in the markup) ---- */
+.meter { height: 12px; border: 1px solid var(--border-control); border-radius: var(--radius-full); background: var(--surface-raised); overflow: hidden; }
+.meter > span { display: block; height: 100%; width: 82%; background: var(--feedback-error); }
+
+/* ---- inline confirm card (static stand-in for the confirm dialog) ---- */
+.dialog-card { background: var(--surface-page); border: 1px solid var(--border-control); border-radius: var(--radius-md); padding: var(--space-6); }

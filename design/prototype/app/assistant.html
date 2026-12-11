@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Exposure assistant (web app) - Merit Order</title>
+<link rel="stylesheet" href="styles/tokens.css?v=gl2">
+<link rel="stylesheet" href="styles/base.css?v=gl2">
+<link rel="stylesheet" href="styles/components.css?v=gl2">
+<style>
+  [hidden] { display: none !important; }
+  .ask-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .ask-row .field__control { flex: 1 1 260px; }
+  .chips { display: flex; gap: var(--space-2); flex-wrap: wrap; margin: var(--space-2) 0 var(--space-4); padding: 0; list-style: none; }
+  .chips button { font: inherit; border: 1px solid var(--border-control); background: var(--surface-page); color: var(--text-primary); border-radius: var(--radius-full); padding: var(--space-2) var(--space-3); cursor: pointer; }
+  .layout { grid-template-columns: 1fr; }
+  @media (min-width: 1024px) { .layout { grid-template-columns: 440px 1fr; } }
+  table.alerts { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.alerts td, table.alerts th { white-space: nowrap; }
+  table.alerts th, table.alerts td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-control); }
+  table.alerts tr.is-highlight td { background: var(--surface-raised); font-weight: 600; }
+  .stack-gap > * + * { margin-top: var(--space-4); }
+  .demo { border: 1px dashed var(--border-control); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin-top: var(--space-4); font-size: 14px; color: var(--text-secondary); }
+  .countdown { font-variant-numeric: tabular-nums; font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="frame">
+  <header class="stack" style="gap:8px;">
+    <p class="eyebrow">Merit Order · Desk Operator · Exposure alerts · live web app</p>
+    <h1 class="t-heading-l">Exposure assistant</h1>
+    <p class="t-body t-secondary">Ask about an alert, a site or a notice. It reads the alert log and the notice log. It cannot send anything by itself: any notice needs your approval and can be undone for 30 seconds.</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="alerts-title">
+      <h2 id="alerts-title" class="t-heading-m" style="margin-bottom:12px;">Exposure alerts</h2>
+      <table class="alerts" id="alerts-table">
+        <thead><tr><th scope="col">Alert</th><th scope="col">Site</th><th scope="col">MW over</th><th scope="col">Notice</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="panel stack-gap" aria-labelledby="assistant-title">
+      <h2 id="assistant-title" class="t-heading-m">✦ Ask the assistant</h2>
+
+      <form id="ask-form" novalidate>
+        <div class="field" style="margin-bottom:8px;">
+          <label class="field__label" for="question">Your question</label>
+          <div class="ask-row">
+            <input class="field__control" id="question" name="question" autocomplete="off" aria-describedby="q-help" placeholder="Which alerts still need a notice?">
+            <button class="btn btn--primary" id="ask-btn" type="submit"><span class="btn__label">Ask</span></button>
+          </div>
+          <p class="field__help" id="q-help">Type a question, then press Ask. Press Esc to stop a question that is running.</p>
+        </div>
+        <p class="t-label" style="margin:0;">Try:</p>
+        <ul class="chips" id="chips">
+          <li><button type="button">Which alerts still need a notice?</button></li>
+          <li><button type="button">Which sites are over their limit by more than 2 MW?</button></li>
+          <li><button type="button">What does the customer reply on A-4821 say?</button></li>
+          <li><button type="button">Prepare the notice for A-4833</button></li>
+          <li><button type="button">What is the contract end date for S-203?</button></li>
+          <li><button type="button">What is the weather in Calgary?</button></li>
+        </ul>
+      </form>
+
+      <section id="consent" class="banner banner--info" hidden aria-labelledby="consent-title" style="display:block;">
+        <p class="t-body" id="consent-title"><strong>Before I ask the model</strong></p>
+        <p class="t-body" id="consent-body">To answer, I send the model: alert ID, site ID, megawatts over the limit, and notice status. I never send customer name, contact email or contract. It is kept for 30 days.</p>
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn btn--primary" id="consent-yes" type="button" aria-describedby="consent-body">Allow and ask</button>
+          <button class="btn btn--secondary" id="consent-no" type="button" aria-describedby="consent-body">Show me the filtered list myself</button>
+        </div>
+      </section>
+
+      <div id="waiting" role="status" hidden>
+        <p class="t-body"><span class="spinner" aria-hidden="true" style="display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;"></span> Checking the alert log and the notice log. About 3 seconds.</p>
+        <button class="btn btn--secondary" id="stop" type="button">Stop</button>
+      </div>
+
+      <div id="result" aria-live="polite"></div>
+
+      <div class="demo">
+        <label><input type="checkbox" id="sim-down"> Demo control: simulate the model being down (for the presentation, not part of the product)</label>
+        <button class="btn btn--secondary" id="reset" type="button" style="margin-left:8px;">Reset demo data</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="scripts/assistant.js"></script>
+</body>
+</html>

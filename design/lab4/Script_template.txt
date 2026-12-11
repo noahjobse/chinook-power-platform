@@ -1,0 +1,25 @@
+LAB 4 SCRIPT AND STATE COPY (Melody)
+Feature: exposure desk assistant. Keep spoken lines short. Use plain text.
+
+PART A: ON-SCREEN COPY FOR EACH STATE
+For each state write the exact words on screen. Format:
+AI-01 Invite: [what the user can ask, with 1 or 2 example requests]
+AI-02 Capture: [what was heard or typed, "Edit", and the check when unsure]
+AI-03 Waiting: [what is happening, roughly how long, "Stop (Esc, or say stop)"]
+AI-04 Stopped: [what was kept, "Keep", "Continue"]
+AI-05 Answer: [the answer and its basis, e.g. "From the alert log, 10:42"]
+AI-06 Can't check: [what is missing, why, where to go. Contracts are not in Merit Order]
+AI-07 Out of scope: [what the feature is for, with an example to tap]
+AI-08 Model down: [labelled backup, then the manual route, "Try again"; the question is kept]
+AI-09 Consent: [fields sent, where, how long kept, "Send" and "Show me the filtered list myself"]
+AI-10 Untrusted text and approval: [flag text, then "Send notice to Foothills Cold Storage, asked by you, Undo for 30 s"]
+
+PART B: SCRIPT (what is spoken and what a screen reader announces)
+Normal path (ask, wait, answer):
+Line 1: Staff says: ...  Screen: AI-0?  Says: ...  Announced: ...
+Failure path 1 (model down):
+Failure path 2 (choose one: can't check, untrusted text, or consent declined):
+
+PART C: SCREEN-READER ANNOUNCEMENT FOR EACH STATE
+AI-01: ...
+(one line per state)

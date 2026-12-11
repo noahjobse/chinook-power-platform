@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M-02 / D-02 Compose empty — Merit Order</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/components.css">
+</head>
+<!--
+  REFERENCE SCREEN — copy this pattern for the other states.
+  State: compose, EMPTY. Send is disabled until the form is valid.
+  Accessibility pattern to keep in every screen:
+   - every input has a visible <label for> ; help text linked with aria-describedby
+   - "Required" is a word, not just colour
+   - one <h1> per frame, logical heading order, buttons are real <button>s
+   - resize the browser: >=1024px shows two columns, below it stacks (adapts, not shrinks)
+-->
+<body>
+  <main class="frame">
+    <h1 class="t-heading-l">Send curtailment notice</h1>
+    <p class="t-body t-secondary">Step 2 of 4 — compose</p>
+
+    <div class="layout" style="margin-top: var(--space-6);">
+
+      <!-- LEFT: the alert being escalated (context) -->
+      <aside class="alert-card" aria-label="Alert being escalated">
+        <h2 class="t-heading-m">Alert A-4821</h2>
+        <p class="t-body"><strong>Northside Logistics Ltd</strong></p>
+        <p class="t-body t-secondary">Site S-203 · 2500 11 St SE, Calgary</p>
+        <p class="t-body">Exposure: <strong>$4,180</strong> this hour</p>
+      </aside>
+
+      <!-- RIGHT: the compose form -->
+      <form class="panel" novalidate aria-labelledby="form-title">
+        <h2 id="form-title" class="t-heading-m" style="margin-bottom: var(--space-4);">Notice details</h2>
+
+        <!-- recipient site: locked to the on-screen site -->
+        <div class="field">
+          <label class="field__label" for="site">Recipient site</label>
+          <input class="field__control" id="site" name="site" value="S-203 — Northside Logistics Ltd" readonly aria-describedby="site-help">
+          <p class="field__help" id="site-help">Locked to the site on this alert. You cannot send against another site.</p>
+        </div>
+
+        <!-- contact email: shown -->
+        <div class="field">
+          <label class="field__label" for="email">Contact email</label>
+          <input class="field__control" id="email" name="email" type="email" value="ops@northsidelogistics.example" readonly>
+        </div>
+
+        <!-- reason: required, empty -->
+        <div class="field">
+          <label class="field__label" for="reason">Reason for curtailment <span class="required">Required</span></label>
+          <textarea class="field__control" id="reason" name="reason" placeholder="Why this site is being curtailed" aria-describedby="reason-help"></textarea>
+          <p class="field__help" id="reason-help">A second operator should be able to act on this at handover.</p>
+        </div>
+
+        <!-- curtailment window -->
+        <div class="field">
+          <label class="field__label" for="window">Curtailment window <span class="required">Required</span></label>
+          <input class="field__control" id="window" name="window" type="datetime-local">
+        </div>
+
+        <div style="display:flex; gap: var(--space-3); margin-top: var(--space-4);">
+          <!-- disabled in the empty state: nothing typed yet -->
+          <button class="btn btn--primary" type="submit" disabled aria-disabled="true">
+            <span class="btn__label">Review and send</span>
+          </button>
+          <button class="btn btn--secondary" type="button">Cancel</button>
+        </div>
+      </form>
+
+    </div>
+  </main>
+</body>
+</html>
